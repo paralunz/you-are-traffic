@@ -1,5 +1,4 @@
 using UnityEngine;
-using UnityEngine.Experimental.AI;
 using UnityEngine.Splines;
 
 [RequireComponent(typeof(Rigidbody))]
@@ -41,7 +40,7 @@ public class CarController : MonoBehaviour
         rb.MovePosition(position);
 
         Vector3 forwardDirection = paths[currentIndex].EvaluateTangent(currentTime);
-        Quaternion rotation = Quaternion.LookRotation(forwardDirection);
+        var rotation = Quaternion.LookRotation(forwardDirection);
         rb.MoveRotation(rotation);
     }
 }
