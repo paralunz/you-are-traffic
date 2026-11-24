@@ -13,6 +13,7 @@ public class CameraController : MonoBehaviour
 
     [Header("Drag Settings")]
     [SerializeField] float dragSpeed = 0.02f;
+    [SerializeField] float dragSmoothing = 15f;
     [SerializeField] bool invertDrag = true;
 
     Camera cam;
@@ -20,6 +21,7 @@ public class CameraController : MonoBehaviour
     InputAction clickAction;
 
     float targetZoom;
+    Vector3 targetPosition;
 
     void Awake()
     {
@@ -53,9 +55,9 @@ public class CameraController : MonoBehaviour
 
     void Start()
     {
-        // Center our camera on our target
-        transform.position = Vector3.zero - (transform.forward * startingDistance);
+        transform.position = Vector3.zero - (transform.forward * startingDistance); // Center our camera on our target
         targetZoom = cam.orthographicSize;
+        targetPosition = transform.position;
     }
 
     void AnimateZoom()
@@ -71,15 +73,6 @@ public class CameraController : MonoBehaviour
     {
         if (!clickAction.IsPressed() || Pointer.current == null) return;
 
-        /*
-        Does math magic to make drag work in isometric view. Essentially all it does is:
-        - Read mouse position
-        - Get proper direction
-        - Get our "right" from our perspective
-        - Get our "forward" from our perspective. It does this by flattening cam.transform.forward so it doesn't point
-          down but straight "forward". And then normalize it.
-        - Then we do math magic to make it move
-        */
         Vector2 delta = Pointer.current.delta.ReadValue();
         float direction = invertDrag ? -1f : 1f;
 
@@ -89,17 +82,14 @@ public class CameraController : MonoBehaviour
         float zoomFactor = cam.orthographicSize;
 
         Vector3 move = (right * delta.x + forward * delta.y) * (direction * dragSpeed * zoomFactor);
-        transform.position += move;
+        targetPosition += move;
 
+        transform.position = Vector3.Lerp(transform.position, targetPosition, dragSmoothing * Time.deltaTime);
     }
 
     void Update()
     {
         AnimateZoom();
-    }
-
-    void LateUpdate()
-    {
         DragCamera();
     }
 }
