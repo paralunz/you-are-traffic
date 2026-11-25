@@ -2,18 +2,25 @@ using UnityEngine;
 using System.Collections.Generic;
 using System;
 
+public enum CarLane
+{
+    Left,
+    Right,
+}
+
 [RequireComponent(typeof(Rigidbody))]
 public class CarController : MonoBehaviour
 {
     enum CarState
     {
-        DRIVING,
-        STOPPED,
+        Driving,
+        Stopped,
     }
 
     [Header("Car Specs")]
     [SerializeField] float maxSpeed = 10f;
-    [SerializeField] float acceleration = 8f;
+    [SerializeField] float acceleration = 4f;
+    [SerializeField] float deceleration = 20f;
     [SerializeField] float brakingDistance = 6f;
 
     [Header("Lane Pathfinding")]
@@ -21,7 +28,14 @@ public class CarController : MonoBehaviour
     [SerializeField] int startLaneIndex;
     [SerializeField] LaneSegment endLane;
     [SerializeField] int endLaneIndex;
-    [SerializeField, Range(0, 1)] float stopLaneTreshold = 0.8f;
+    [field: SerializeField] public CarLane DrivingLane { get; private set; }
+    [SerializeField, Range(0, 1)] float stopLaneThreshold = 0.8f;
+
+    [Header("Car Detection")]
+    [Header("Car Detection")]
+    [SerializeField] Transform detectTransform;
+    [SerializeField] float detectDistance = 15f;
+    [SerializeField] LayerMask detectLayer;
 
     Rigidbody rb;
     List<LaneEdge> lanePath = new();
@@ -29,13 +43,14 @@ public class CarController : MonoBehaviour
     int currentIndex = 0;
     float currentSpeed = 0f;
     float progress = 0f;
-    CarState currentState = CarState.DRIVING;
+    CarState currentState = CarState.Driving;
+
+    bool isNextLaneClosed = false;
 
     void Awake()
     {
         Debug.Assert(startLane != null, $"{name}: startLane reference is missing!", this);
         rb = GetComponent<Rigidbody>();
-        currentSpeed = maxSpeed;
     }
 
     void Start()
@@ -55,49 +70,94 @@ public class CarController : MonoBehaviour
         }
     }
 
-    void FixedUpdate()
+    void Update()
     {
-        if (currentIndex >= lanePath.Count) return;
-
-        bool hasNextLane = currentIndex + 1 < lanePath.Count;
-        bool isNextLaneClosed = hasNextLane && lanePath[currentIndex + 1].IsClosed;
+        isNextLaneClosed = currentIndex + 1 < lanePath.Count && lanePath[currentIndex + 1].IsClosed;
 
         switch (currentState)
         {
-            case CarState.DRIVING:
-                UpdateDriving(isNextLaneClosed);
+            case CarState.Driving:
+                if (currentSpeed <= 0f)
+                    currentState = CarState.Stopped;
                 break;
-            case CarState.STOPPED:
+
+            case CarState.Stopped:
                 if (!isNextLaneClosed)
-                    currentState = CarState.DRIVING;
+                    currentState = CarState.Driving;
                 break;
         }
     }
 
-    void UpdateDriving(bool isNextLaneClosed)
+    void FixedUpdate()
+    {
+        if (currentIndex >= lanePath.Count) return;
+        UpdateDriving();
+    }
+
+    float GetRemainingDistance()
+    {
+        float remainingDistance = float.MaxValue;
+
+        // Closed lane
+        if (isNextLaneClosed && progress <= stopLaneThreshold)
+        {
+            remainingDistance =
+                (stopLaneThreshold - progress) * lanePath[currentIndex].Length;
+        }
+
+        // Car ahead
+        if (Physics.Raycast(
+                detectTransform.position,
+                detectTransform.forward,
+                out RaycastHit hit,
+                detectDistance,
+                detectLayer,
+                QueryTriggerInteraction.Collide
+            ))
+        {
+            Rigidbody otherRb = hit.collider.GetComponentInParent<Rigidbody>();
+
+            if (otherRb != null && otherRb != rb)
+            {
+                float carRemainingDistance =
+                    hit.distance - brakingDistance;
+
+                remainingDistance = Mathf.Min(
+                    remainingDistance,
+                    carRemainingDistance
+                );
+            }
+        }
+
+        return remainingDistance;
+    }
+
+    void UpdateDriving()
     {
         float laneLength = lanePath[currentIndex].Length;
+        float remainingDistance = GetRemainingDistance();
+        float targetSpeed = maxSpeed;
 
-        if (isNextLaneClosed && progress <= stopLaneTreshold)
+        if (remainingDistance != float.MaxValue)
         {
-            float remainingMeters = (stopLaneTreshold - progress) * laneLength;
-            if (remainingMeters <= 0.05f) // If we really close at stopping distance, set it all to 0 and stop
+            if (isNextLaneClosed && progress <= stopLaneThreshold && remainingDistance <= 0.05f)
             {
-                progress = stopLaneTreshold;
-                currentSpeed = 0;
-                currentState = CarState.STOPPED;
+                progress = stopLaneThreshold;
+                currentSpeed = 0f;
                 MoveAlongLane();
                 return;
             }
 
-            float brakeFactor = Mathf.Clamp01(remainingMeters / brakingDistance);
-            float targetSpeed = maxSpeed * brakeFactor;
-            currentSpeed = Mathf.Min(currentSpeed, targetSpeed);
+            float safeStopSpeed = Mathf.Sqrt(deceleration * Mathf.Max(0f, remainingDistance));
+            targetSpeed = Mathf.Min(maxSpeed, safeStopSpeed);
         }
-        else
-        {
-            currentSpeed = Mathf.MoveTowards(currentSpeed, maxSpeed, acceleration * Time.fixedDeltaTime);
-        }
+
+        float speedChange = targetSpeed < currentSpeed ? deceleration : acceleration;
+        currentSpeed = Mathf.MoveTowards(
+            currentSpeed,
+            targetSpeed,
+            speedChange * Time.fixedDeltaTime
+        );
 
         progress += currentSpeed * Time.fixedDeltaTime / laneLength;
 
@@ -105,7 +165,6 @@ public class CarController : MonoBehaviour
         {
             float overflowMeters = (progress - 1f) * laneLength;
 
-            // If no more road, complete moving alone the lane so it doesn't stop just short of it.
             if (currentIndex + 1 >= lanePath.Count)
             {
                 progress = 1f;
@@ -135,4 +194,31 @@ public class CarController : MonoBehaviour
             rb.MoveRotation(rotation);
         }
     }
+
+#if UNITY_EDITOR
+    void OnDrawGizmosSelected()
+    {
+        if (detectTransform == null)
+            return;
+
+        Vector3 origin = detectTransform.position;
+        Vector3 direction = detectTransform.forward;
+
+        // Stop car distance (RED)
+        Gizmos.color = Color.red;
+        Gizmos.DrawLine(origin, origin + direction * brakingDistance);
+        Gizmos.DrawWireSphere(
+            origin + direction * brakingDistance,
+            0.15f
+        );
+
+        // Detection distance (BLUE)
+        Gizmos.color = Color.yellow;
+        Gizmos.DrawLine(origin, origin + direction * detectDistance);
+        Gizmos.DrawWireSphere(
+            origin + direction * detectDistance,
+            0.15f
+        );
+    }
+#endif
 }
