@@ -18,7 +18,7 @@ public class CarController : MonoBehaviour
     List<LaneEdge> lanePath = new();
 
     int currentIndex = 0;
-    float distanceTraveled;
+    float progress = 0f;
 
     void Awake()
     {
@@ -47,23 +47,42 @@ public class CarController : MonoBehaviour
     {
         if (currentIndex >= lanePath.Count) return;
 
-        distanceTraveled += speed * Time.fixedDeltaTime / lanePath[currentIndex].Length;
-        MoveAlongLane();
+        UpdateDriving();
+    }
 
-        if (distanceTraveled >= 1f)
+    void UpdateDriving()
+    {
+        float laneLength = lanePath[currentIndex].Length;
+        progress += speed * Time.fixedDeltaTime / laneLength;
+
+        while (progress >= 1f)
         {
-            distanceTraveled -= 1f;
-            currentIndex = Math.Min(currentIndex + 1, lanePath.Count);
+            float overflowMeters = (progress - 1f) * laneLength;
+
+            // If no more road, complete moving alone the lane so it doesn't stop just short of it.
+            if (currentIndex + 1 >= lanePath.Count)
+            {
+                progress = 1f;
+                MoveAlongLane();
+                currentIndex++;
+                return;
+            }
+
+            currentIndex++;
+            laneLength = lanePath[currentIndex].Length;
+            progress = overflowMeters / laneLength;
         }
+
+        MoveAlongLane();
     }
 
     void MoveAlongLane()
     {
         if (currentIndex >= lanePath.Count) return;
 
-        rb.MovePosition(lanePath[currentIndex].GetPosition(distanceTraveled));
+        rb.MovePosition(lanePath[currentIndex].GetPosition(progress));
 
-        Vector3 tangent = lanePath[currentIndex].GetTangent(distanceTraveled);
+        Vector3 tangent = lanePath[currentIndex].GetTangent(progress);
         if (tangent.sqrMagnitude > 0.0001f)
         {
             var rotation = Quaternion.LookRotation(tangent.normalized, Vector3.up);
