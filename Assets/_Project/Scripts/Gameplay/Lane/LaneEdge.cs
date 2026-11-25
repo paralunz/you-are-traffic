@@ -7,17 +7,19 @@ public class LaneEdge
     public SplineContainer Container { get; }
     public int SplineIndex { get; }
     public float Length { get; }
+    public bool IsClosed = true;
 
     public List<LaneEdge> NextEdges { get; } = new();
 
     public Vector3 StartPosition => GetPosition(0f);
     public Vector3 EndPosition => GetPosition(1f);
 
-    public LaneEdge(SplineContainer container, int splineIndex)
+    public LaneEdge(SplineContainer container, int splineIndex, bool isClosed)
     {
         Container = container;
         SplineIndex = splineIndex;
         Length = container.CalculateLength(splineIndex);
+        IsClosed = isClosed;
     }
 
     public Vector3 GetPosition(float t) => Container.EvaluatePosition(SplineIndex, t);
