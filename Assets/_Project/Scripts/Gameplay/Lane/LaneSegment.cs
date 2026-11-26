@@ -7,63 +7,73 @@ using UnityEngine.Splines;
 public class LaneSegment : MonoBehaviour
 {
     [Serializable]
-    public struct LanePair
+    class LaneReference
     {
-        public int splineIndex; // Key
-        public bool isClosed;   // Value
+        public int splineIndex = 0;
+        public bool isClosed = false;
     }
 
-    public List<LaneEdge> Edges { get; } = new();
-    public List<LanePair> ClosedLanes = new();
+    [NonSerialized] public List<LaneEdge> lanes;
+    [SerializeField] List<LaneReference> closedLanes = new();
 
     void Awake()
     {
-        // Convert Inspector list into a Dictionary for O(1) lookup cuz Unity is dum can't serialize Dicts
-        Dictionary<int, bool> closedLookup = new();
-        foreach (LanePair pair in ClosedLanes)
-        {
-            closedLookup[pair.splineIndex] = pair.isClosed;
-        }
-
         SplineContainer container = GetComponent<SplineContainer>();
-        for (int i = 0; i < container.Splines.Count; i++)
-        {
-            bool isClosed = closedLookup.TryGetValue(i, out bool closed) && closed;
+        int splineCount = container.Splines.Count;
 
-            Edges.Add(new LaneEdge(container, i, isClosed));
+        lanes = new(splineCount);
+
+        for (int i = 0; i < splineCount; i++)
+        {
+            bool isLaneClosed = IsSplineClosed(i);
+            lanes.Add(new LaneEdge(container, i)
+            {
+                isClosed = isLaneClosed
+            });
         }
     }
 
-    // NOTE: FOR TESTING ONLY! DELETE LATER!
-    void OnValidate()
+    bool IsSplineClosed(int splineIndex)
     {
-        if (!Application.isPlaying || Edges.Count == 0) return;
+        if (closedLanes == null) return false;
 
-        for (int i = 0; i < Edges.Count; i++)
-            Edges[i].IsClosed = false;
-
-        foreach (LanePair pair in ClosedLanes)
-        {
-            if (pair.splineIndex >= 0 && pair.splineIndex < Edges.Count)
-                Edges[pair.splineIndex].IsClosed = pair.isClosed;
-        }
+        LaneReference match = closedLanes.FindLast(cl => cl != null && cl.splineIndex == splineIndex);
+        return match != null && match.isClosed;
     }
-
 
 #if UNITY_EDITOR
+    void OnValidate()
+    {
+        if (!Application.isPlaying || lanes == null || lanes.Count == 0) return;
+
+        for (int i = 0; i < lanes.Count; i++)
+            lanes[i].isClosed = false;
+
+        if (closedLanes == null) return;
+
+        foreach (LaneReference lref in closedLanes)
+        {
+            if (lref != null && lref.splineIndex >= 0 && lref.splineIndex < lanes.Count)
+                lanes[lref.splineIndex].isClosed = lref.isClosed;
+        }
+    }
+
     void OnDrawGizmosSelected()
     {
         if (!UnityEditor.Selection.Contains(gameObject)) return;
 
         SplineContainer container = GetComponent<SplineContainer>();
+        if (container == null || container.Splines == null) return;
+
         for (int i = 0; i < container.Splines.Count; i++)
         {
             if (container.Splines[i].Count == 0) continue;
 
-            bool isClosed = ClosedLanes.Exists(p => p.splineIndex == i && p.isClosed);
+            bool isClosed = (lanes != null && i < lanes.Count) ? lanes[i].isClosed : IsSplineClosed(i);
+
             string label = isClosed ? $"Spline {i} (Closed)" : $"Spline {i}";
 
-            Vector3 midPoint = transform.TransformPoint(container.Splines[i].EvaluatePosition(0.5f));
+            Vector3 midPoint = container.EvaluatePosition(i, 0.5f);
             UnityEditor.Handles.Label(midPoint, label);
         }
     }

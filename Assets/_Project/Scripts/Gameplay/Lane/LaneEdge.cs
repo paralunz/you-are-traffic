@@ -1,34 +1,34 @@
+using System;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Splines;
 
 public class LaneEdge
 {
-    public SplineContainer Container { get; }
-    public int SplineIndex { get; }
-    public float Length { get; }
-    public bool IsClosed = true;
-
-    public List<LaneEdge> NextEdges { get; } = new();
+    public readonly int splineIndex;
+    public readonly float length;
+    public bool isClosed = false;
+    public List<LaneEdge> nextEdges;
 
     public Vector3 StartPosition => GetPosition(0f);
     public Vector3 EndPosition => GetPosition(1f);
 
-    public LaneEdge(SplineContainer container, int splineIndex, bool isClosed)
+    readonly SplineContainer container;
+
+    public LaneEdge(SplineContainer container, int splineIndex = 0, bool isClosed = false)
     {
-        Container = container;
-        SplineIndex = splineIndex;
-        Length = container.CalculateLength(splineIndex);
-        IsClosed = isClosed;
+        this.container = container;
+        this.splineIndex = splineIndex;
+        this.isClosed = isClosed;
+
+        length = this.container.CalculateLength(splineIndex);
+        nextEdges ??= new();
     }
 
-    public Vector3 GetPosition(float t) => Container.EvaluatePosition(SplineIndex, t);
-    public Vector3 GetTangent(float t) => Container.EvaluateTangent(SplineIndex, t);
+    public Vector3 GetPosition(float t) => container.EvaluatePosition(splineIndex, t);
+    public Vector3 GetTangent(float t) => container.EvaluateTangent(splineIndex, t);
 
-    private static List<LaneEdge> BFSBacktrace(
-        Dictionary<LaneEdge, LaneEdge> parent,
-        LaneEdge start,
-        LaneEdge end)
+    private static List<LaneEdge> BFSBacktrace(Dictionary<LaneEdge, LaneEdge> parent, LaneEdge start, LaneEdge end)
     {
         List<LaneEdge> path = new() { end };
 
@@ -57,9 +57,9 @@ public class LaneEdge
             if (current == target)
                 return BFSBacktrace(parent, root, target);
 
-            if (current.NextEdges == null) continue;
+            if (current.nextEdges == null) continue;
 
-            foreach (LaneEdge adjacent in current.NextEdges)
+            foreach (LaneEdge adjacent in current.nextEdges)
             {
                 if (visited.Add(adjacent))
                 {
