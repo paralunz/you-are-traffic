@@ -15,6 +15,7 @@ public class LaneSegment : MonoBehaviour
 
     [NonSerialized] public List<LaneEdge> lanes;
     [SerializeField] List<LaneReference> closedLanes = new();
+    [SerializeField] LaneDirection laneDirection = LaneDirection.Left;
 
     void Awake()
     {
@@ -25,11 +26,8 @@ public class LaneSegment : MonoBehaviour
 
         for (int i = 0; i < splineCount; i++)
         {
-            bool isLaneClosed = IsSplineClosed(i);
-            lanes.Add(new LaneEdge(container, i)
-            {
-                isClosed = isLaneClosed
-            });
+            bool isClosed = IsSplineClosed(i);
+            lanes.Add(new LaneEdge(container, i, laneDirection, isClosed));
         }
     }
 

@@ -3,22 +3,31 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Splines;
 
+public enum LaneDirection { Left, Right }
+
 public class LaneEdge
 {
     public readonly int splineIndex;
     public readonly float length;
+    public LaneDirection laneDirection = LaneDirection.Left;
     public bool isClosed = false;
     public List<LaneEdge> nextEdges;
 
     public Vector3 StartPosition => GetPosition(0f);
     public Vector3 EndPosition => GetPosition(1f);
+    public Transform ContainerTransform => container.transform;
 
     readonly SplineContainer container;
 
-    public LaneEdge(SplineContainer container, int splineIndex = 0, bool isClosed = false)
+    public LaneEdge(
+        SplineContainer container,
+        int splineIndex = 0,
+        LaneDirection laneDirection = LaneDirection.Left,
+        bool isClosed = false)
     {
         this.container = container;
         this.splineIndex = splineIndex;
+        this.laneDirection = laneDirection;
         this.isClosed = isClosed;
 
         length = this.container.CalculateLength(splineIndex);
