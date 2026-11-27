@@ -230,6 +230,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 5578017509042098893}
     m_Modifications:
+    - target: {fileID: 4576567415163129598, guid: 9811f649c22d87cd481753c206248d00, type: 3}
+      propertyPath: laneDirection
+      value: 1
+      objectReference: {fileID: 0}
     - target: {fileID: 5902369194385681379, guid: 9811f649c22d87cd481753c206248d00, type: 3}
       propertyPath: m_Name
       value: NWRightLane
@@ -292,6 +296,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 5578017509042098893}
     m_Modifications:
+    - target: {fileID: 4576567415163129598, guid: 9811f649c22d87cd481753c206248d00, type: 3}
+      propertyPath: laneDirection
+      value: 1
+      objectReference: {fileID: 0}
     - target: {fileID: 5902369194385681379, guid: 9811f649c22d87cd481753c206248d00, type: 3}
       propertyPath: m_Name
       value: SERightLane

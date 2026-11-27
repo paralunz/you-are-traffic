@@ -125,6 +125,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: bf069e078dc1fbe9e9acd04632b3311b, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::LaneSegment
+  closedLanes: []
+  laneDirection: 0
 --- !u!1 &5192774331043902149
 GameObject:
   m_ObjectHideFlags: 0
@@ -250,6 +252,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: bf069e078dc1fbe9e9acd04632b3311b, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::LaneSegment
+  closedLanes: []
+  laneDirection: 1
 --- !u!1 &8581293500138427837
 GameObject:
   m_ObjectHideFlags: 0
