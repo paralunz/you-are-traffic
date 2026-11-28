@@ -26,6 +26,17 @@ public class TrafficLight : MonoBehaviour
 
     void Start()
     {
+        bool isSegmentClosed = false;
+        foreach (LaneEdge lane in managedLane.lanes)
+        {
+            if (lane.isClosed == true)
+            {
+                isSegmentClosed = true;
+                break;
+            }
+        }
+
+        currentState = isSegmentClosed ? TrafficState.Stop : TrafficState.Go;
         UpdateIndicatorMaterial();
     }
 
