@@ -39,6 +39,12 @@ public class LaneSegment : MonoBehaviour
         return match != null && match.isClosed;
     }
 
+    public void SetLanesClosed(bool isClosed)
+    {
+        foreach (LaneEdge lane in lanes)
+            lane.isClosed = isClosed;
+    }
+
 #if UNITY_EDITOR
     void OnValidate()
     {
