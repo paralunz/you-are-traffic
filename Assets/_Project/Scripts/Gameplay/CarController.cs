@@ -69,13 +69,13 @@ public class CarController : MonoBehaviour
     void FixedUpdate()
     {
         if (lanePath == null) return;
+        FollowPath();
         if (currentIndex >= lanePath.Count)
         {
-            enabled = false; // Makes sure it only fires once
+            enabled = false;
             OnFinishedPath?.Invoke(this);
             return;
         }
-        FollowPath();
     }
 
     void BuildPath(float initialSpeed)
@@ -117,8 +117,7 @@ public class CarController : MonoBehaviour
 
     void FollowPath()
     {
-        float laneLength = lanePath[currentIndex].length;
-        float targetSpeed = GetTargetSpeed(laneLength);
+        float targetSpeed = GetTargetSpeed(lanePath[currentIndex].length);
         float speedRate = targetSpeed < currentSpeed ? deceleration : acceleration;
 
         currentSpeed = Mathf.MoveTowards(currentSpeed, targetSpeed, speedRate * Time.fixedDeltaTime);
@@ -129,7 +128,7 @@ public class CarController : MonoBehaviour
 
         while (remainingStep > 0f)
         {
-            laneLength = lanePath[currentIndex].length;
+            float laneLength = lanePath[currentIndex].length;
 
             if (IsNextLaneClosed())
             {
@@ -150,18 +149,11 @@ public class CarController : MonoBehaviour
             }
 
             remainingStep -= distToEnd;
-
-            if (currentIndex + 1 >= lanePath.Count)
-            {
-                laneProgress = 1f;
-                currentSpeed = 0f;
-                MoveAlongLane();
-                ++currentIndex;
-                return;
-            }
-
             ++currentIndex;
             laneProgress = 0f;
+
+            if (currentIndex >= lanePath.Count)
+                return;
         }
 
         MoveAlongLane();
