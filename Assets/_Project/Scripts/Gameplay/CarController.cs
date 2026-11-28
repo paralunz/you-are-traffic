@@ -13,6 +13,7 @@ public class CarController : MonoBehaviour
     [SerializeField, Min(0.01f)] float deceleration = 20f;
     [SerializeField, Min(0f)] float brakingDistance = 2f;
     [SerializeField, Min(1f)] float brakingSafetyFactor = 1.5f;
+    [SerializeField, Min(0.01f)] float stopEpsilon = 0.05f;
 
     [Header("Lane Pathfinding")]
     [SerializeField] LaneSegment startLane;
@@ -32,6 +33,10 @@ public class CarController : MonoBehaviour
 
     public Vector3 SpawnBoxCenter => spawnBoxCenter;
     public Vector3 SpawnBoxSize => spawnBoxSize;
+    public LaneDirection LaneDirection =>
+        lanePath != null && currentIndex < lanePath.Count
+            ? lanePath[currentIndex].laneDirection
+            : LaneDirection.Left;
 
     Rigidbody rb;
 
@@ -40,7 +45,7 @@ public class CarController : MonoBehaviour
     float laneProgress = 0f;
     int currentIndex = 0;
 
-    bool IsNextLaneClosed => currentIndex + 1 < lanePath.Count && lanePath[currentIndex + 1].isClosed;
+    bool IsNextLaneClosed() => currentIndex + 1 < lanePath.Count && lanePath[currentIndex + 1].isClosed;
 
     public void SetRoute(LaneSegment startLane, LaneSegment endLane, int startLaneIndex = 0, int endLaneIndex = 0)
     {
@@ -114,49 +119,49 @@ public class CarController : MonoBehaviour
     {
         float laneLength = lanePath[currentIndex].length;
         float targetSpeed = GetTargetSpeed(laneLength);
-
         float speedRate = targetSpeed < currentSpeed ? deceleration : acceleration;
+
         currentSpeed = Mathf.MoveTowards(currentSpeed, targetSpeed, speedRate * Time.fixedDeltaTime);
+        if (targetSpeed == 0f && currentSpeed < stopEpsilon)
+            currentSpeed = 0f;
 
-        float stepDistance = currentSpeed * Time.fixedDeltaTime;
+        float remainingStep = currentSpeed * Time.fixedDeltaTime;
 
-        // Stop cleanly at the braking buffer before a closed next lane
-        if (IsNextLaneClosed)
+        while (remainingStep > 0f)
         {
-            float distanceToStopPoint = DistanceToStopPoint(laneLength);
+            laneLength = lanePath[currentIndex].length;
 
-            if (distanceToStopPoint > 0f && stepDistance >= distanceToStopPoint)
+            if (IsNextLaneClosed())
             {
-                laneProgress += distanceToStopPoint / laneLength;
-                currentSpeed = 0f;
-                MoveAlongLane();
-                return;
+                float distToStop = Mathf.Max(0f, DistanceToStopPoint(laneLength));
+                if (remainingStep >= distToStop)
+                {
+                    laneProgress += distToStop / laneLength;
+                    currentSpeed = 0f;
+                    break;
+                }
             }
-        }
 
-        laneProgress += stepDistance / laneLength;
+            float distToEnd = (1f - laneProgress) * laneLength;
+            if (remainingStep < distToEnd)
+            {
+                laneProgress += remainingStep / laneLength;
+                break;
+            }
 
-        // Carry leftover distance into the following lanes
-        while (laneProgress >= 1f)
-        {
-            bool isLastLane = currentIndex + 1 >= lanePath.Count;
+            remainingStep -= distToEnd;
 
-            if (isLastLane || IsNextLaneClosed)
+            if (currentIndex + 1 >= lanePath.Count)
             {
                 laneProgress = 1f;
                 currentSpeed = 0f;
                 MoveAlongLane();
-
-                // Moving past the last index marks the path as finished
-                if (isLastLane) ++currentIndex;
-
+                ++currentIndex;
                 return;
             }
 
-            float overflowDistance = (laneProgress - 1f) * laneLength;
             ++currentIndex;
-            laneLength = lanePath[currentIndex].length;
-            laneProgress = overflowDistance / laneLength;
+            laneProgress = 0f;
         }
 
         MoveAlongLane();
@@ -164,16 +169,15 @@ public class CarController : MonoBehaviour
 
     float GetTargetSpeed(float laneLength)
     {
-        if (lanePath[currentIndex].isClosed)
-            return 0f;
-
-        // Stays infinite if nothing is ahead
         float stoppingDistance = DistanceToCarAhead() - brakingDistance;
-        if (IsNextLaneClosed)
+        if (IsNextLaneClosed())
             stoppingDistance = Mathf.Min(stoppingDistance, DistanceToStopPoint(laneLength));
 
+        if (stoppingDistance <= stopEpsilon)
+            return 0f;
+
         float safeStopSpeed = Mathf.Sqrt(
-            2f * deceleration * Mathf.Max(0f, stoppingDistance) / brakingSafetyFactor
+            2f * deceleration * stoppingDistance / brakingSafetyFactor
         );
 
         return Mathf.Min(maxSpeed, safeStopSpeed);
@@ -183,20 +187,14 @@ public class CarController : MonoBehaviour
 
     float DistanceToCarAhead()
     {
-        if (detectTransform != null &&
-            Physics.SphereCast(
-                detectTransform.position,
-                detectRadius,
-                detectTransform.forward,
-                out RaycastHit hit,
-                detectDistance,
-                detectLayer,
-                QueryTriggerInteraction.Ignore
-            ) &&
-            hit.rigidbody != null && hit.rigidbody != rb)
-        {
+        if (detectTransform != null
+            && Physics.SphereCast(
+                detectTransform.position, detectRadius, detectTransform.forward,
+                out RaycastHit hit, detectDistance, detectLayer,
+                QueryTriggerInteraction.Ignore)
+            && hit.rigidbody != null
+            && hit.rigidbody != rb)
             return hit.distance;
-        }
 
         return float.PositiveInfinity;
     }
