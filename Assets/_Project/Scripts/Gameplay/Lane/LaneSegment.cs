@@ -20,6 +20,7 @@ public class LaneSegment : MonoBehaviour
     void Awake()
     {
         SplineContainer container = GetComponent<SplineContainer>();
+        LaneIntersection intersection = GetComponentInParent<LaneIntersection>();
         int splineCount = container.Splines.Count;
 
         lanes = new(splineCount);
@@ -27,7 +28,9 @@ public class LaneSegment : MonoBehaviour
         for (int i = 0; i < splineCount; i++)
         {
             bool isClosed = IsSplineClosed(i);
-            lanes.Add(new LaneEdge(container, i, laneDirection, isClosed));
+            LaneEdge edge = new(container, i, laneDirection, isClosed);
+            edge.intersection = intersection;
+            lanes.Add(edge);
         }
     }
 

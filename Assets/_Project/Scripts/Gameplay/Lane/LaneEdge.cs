@@ -1,4 +1,3 @@
-using System;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Splines;
@@ -11,6 +10,7 @@ public class LaneEdge
     public readonly float length;
     public LaneDirection laneDirection = LaneDirection.Left;
     public bool isClosed = false;
+    public LaneIntersection intersection; // null on normal roads
     public List<LaneEdge> nextEdges;
 
     public Vector3 StartPosition => GetPosition(0f);
