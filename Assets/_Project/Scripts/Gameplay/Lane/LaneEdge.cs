@@ -6,49 +6,48 @@ public enum LaneDirection { Left, Right }
 
 public class LaneEdge
 {
-    public readonly int splineIndex;
-    public readonly float length;
-    public LaneDirection laneDirection = LaneDirection.Left;
-    public bool isClosed = false;
-    public LaneIntersection intersection; // null on normal roads
-    public List<LaneEdge> nextEdges;
+    public bool IsClosed;
+    public LaneDirection Direction;
+    public List<LaneEdge> NextEdges;
 
-    public Vector3 StartPosition => GetPosition(0f);
-    public Vector3 EndPosition => GetPosition(1f);
-    public Transform ContainerTransform => container.transform;
+    public readonly int SplineIndex;
+    public readonly float Length;
 
     readonly SplineContainer container;
 
     public LaneEdge(
         SplineContainer container,
-        int splineIndex = 0,
-        LaneDirection laneDirection = LaneDirection.Left,
+        int splineIndex,
+        LaneDirection direction = LaneDirection.Left,
         bool isClosed = false)
     {
+        // Identity
         this.container = container;
-        this.splineIndex = splineIndex;
-        this.laneDirection = laneDirection;
-        this.isClosed = isClosed;
+        SplineIndex = splineIndex;
 
-        length = this.container.CalculateLength(splineIndex);
-        nextEdges ??= new();
+        // Configuration
+        Direction = direction;
+        IsClosed = isClosed;
+
+        // Runtime state
+        NextEdges = new();
+
+        // Derived data
+        Length = container.CalculateLength(splineIndex);
     }
 
-    public Vector3 GetPosition(float t) => container.EvaluatePosition(splineIndex, t);
-    public Vector3 GetTangent(float t) => container.EvaluateTangent(splineIndex, t);
+    public Vector3 GetPosition(float t) => container.EvaluatePosition(SplineIndex, t);
+    public Vector3 GetTangent(float t) => container.EvaluateTangent(SplineIndex, t);
 
-    private static List<LaneEdge> BFSBacktrace(Dictionary<LaneEdge, LaneEdge> parent, LaneEdge start, LaneEdge end)
+    static List<LaneEdge> BFSBacktrace(Dictionary<LaneEdge, LaneEdge> parent, LaneEdge start, LaneEdge end)
     {
         List<LaneEdge> path = new() { end };
-
         while (path[^1] != start)
         {
             LaneEdge prev = parent[path[^1]];
             if (prev == null) break;
-
             path.Add(prev);
         }
-
         path.Reverse();
         return path;
     }
@@ -66,9 +65,9 @@ public class LaneEdge
             if (current == target)
                 return BFSBacktrace(parent, root, target);
 
-            if (current.nextEdges == null) continue;
+            if (current.NextEdges == null) continue;
 
-            foreach (LaneEdge adjacent in current.nextEdges)
+            foreach (LaneEdge adjacent in current.NextEdges)
             {
                 if (visited.Add(adjacent))
                 {

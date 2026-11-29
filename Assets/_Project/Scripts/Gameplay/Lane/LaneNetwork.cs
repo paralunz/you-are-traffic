@@ -13,7 +13,7 @@ public class LaneNetwork : MonoBehaviour
         LaneSegment[] segments = FindObjectsByType<LaneSegment>();
         foreach (LaneSegment segment in segments)
         {
-            AllEdges.AddRange(segment.lanes);
+            AllEdges.AddRange(segment.Lanes);
         }
 
         ConnectEdges();
@@ -29,8 +29,8 @@ public class LaneNetwork : MonoBehaviour
         var endPositions = new Vector3[count];
         for (int i = 0; i < count; i++)
         {
-            startPositions[i] = AllEdges[i].StartPosition;
-            endPositions[i] = AllEdges[i].EndPosition;
+            startPositions[i] = AllEdges[i].GetPosition(0f);
+            endPositions[i] = AllEdges[i].GetPosition(1f);
         }
 
         // Bucket edge start positions into a 3D grid for O(N) neighbor lookup
@@ -69,7 +69,7 @@ public class LaneNetwork : MonoBehaviour
 
                             if ((endPos - startPositions[b]).sqrMagnitude <= snapThresholdSqr)
                             {
-                                AllEdges[a].nextEdges.Add(AllEdges[b]);
+                                AllEdges[a].NextEdges.Add(AllEdges[b]);
                             }
                         }
                     }

@@ -7,81 +7,62 @@ using UnityEngine.Splines;
 public class LaneSegment : MonoBehaviour
 {
     [Serializable]
-    class LaneReference
+    class LaneConfig
     {
-        public int splineIndex = 0;
-        public bool isClosed = false;
+        public int SplineIndex;
+        public bool IsClosed;
     }
 
-    [NonSerialized] public List<LaneEdge> lanes;
-    [SerializeField] List<LaneReference> closedLanes = new();
-    [SerializeField] LaneDirection laneDirection = LaneDirection.Left;
+    public IReadOnlyList<LaneEdge> Lanes { get; private set; }
+
+    [SerializeField] LaneDirection laneDirection;
+    [SerializeField] List<LaneConfig> laneConfigurations = new();
+
+    SplineContainer container;
 
     void Awake()
     {
-        SplineContainer container = GetComponent<SplineContainer>();
-        LaneIntersection intersection = GetComponentInParent<LaneIntersection>();
-        int splineCount = container.Splines.Count;
+        container = GetComponent<SplineContainer>();
+        List<LaneEdge> lanes = new(container.Splines.Count);
 
-        lanes = new(splineCount);
+        for (int i = 0; i < container.Splines.Count; ++i)
+            lanes.Add(new LaneEdge(container, i, laneDirection));
 
-        for (int i = 0; i < splineCount; i++)
+        foreach (LaneConfig config in laneConfigurations)
         {
-            bool isClosed = IsSplineClosed(i);
-            LaneEdge edge = new(container, i, laneDirection, isClosed);
-            edge.intersection = intersection;
-            lanes.Add(edge);
+            if (config.SplineIndex < 0 || config.SplineIndex >= lanes.Count)
+            {
+                Debug.LogWarning($"Invalid lane index {config.SplineIndex}", this);
+                continue;
+            }
+            lanes[config.SplineIndex].IsClosed = config.IsClosed;
         }
-    }
 
-    bool IsSplineClosed(int splineIndex)
-    {
-        if (closedLanes == null) return false;
-
-        LaneReference match = closedLanes.FindLast(cl => cl != null && cl.splineIndex == splineIndex);
-        return match != null && match.isClosed;
-    }
-
-    public void SetLanesClosed(bool isClosed)
-    {
-        foreach (LaneEdge lane in lanes)
-            lane.isClosed = isClosed;
+        Lanes = lanes.AsReadOnly();
     }
 
 #if UNITY_EDITOR
-    void OnValidate()
-    {
-        if (!Application.isPlaying || lanes == null || lanes.Count == 0) return;
-
-        for (int i = 0; i < lanes.Count; i++)
-            lanes[i].isClosed = false;
-
-        if (closedLanes == null) return;
-
-        foreach (LaneReference lref in closedLanes)
-        {
-            if (lref != null && lref.splineIndex >= 0 && lref.splineIndex < lanes.Count)
-                lanes[lref.splineIndex].isClosed = lref.isClosed;
-        }
-    }
-
     void OnDrawGizmosSelected()
     {
-        if (!UnityEditor.Selection.Contains(gameObject)) return;
+        if (UnityEditor.Selection.activeGameObject != gameObject)
+            return;
 
-        SplineContainer container = GetComponent<SplineContainer>();
-        if (container == null || container.Splines == null) return;
+        if (container == null && !TryGetComponent(out container))
+            return;
 
         for (int i = 0; i < container.Splines.Count; i++)
         {
-            if (container.Splines[i].Count == 0) continue;
+            Spline spline = container.Splines[i];
+            if (spline.Count == 0) continue;
 
-            bool isClosed = (lanes != null && i < lanes.Count) ? lanes[i].isClosed : IsSplineClosed(i);
+            bool isClosed = Lanes != null && i < Lanes.Count
+                ? Lanes[i].IsClosed
+                : laneConfigurations.Find(c => c.SplineIndex == i)?.IsClosed ?? false;
 
-            string label = isClosed ? $"Spline {i} (Closed)" : $"Spline {i}";
+            string label = $"Spline {i}" + (isClosed ? " (Closed)" : "");
 
-            Vector3 midPoint = container.EvaluatePosition(i, 0.5f);
-            UnityEditor.Handles.Label(midPoint, label);
+            Vector3 position = container.EvaluatePosition(i, 0.5f);
+            UnityEditor.Handles.Label(position, label);
         }
     }
 #endif
