@@ -1019,7 +1019,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: c5ec4bb4d1fcbff8fbf85d8de73ffa61, type: 3}
   m_Name: 
   m_EditorClassIdentifier: '::'
-  spawnInterval: 0.25
+  spawnInterval: 0.1
   spawnAttempts: 10
   carLayer:
     serializedVersion: 2
@@ -1028,9 +1028,9 @@ MonoBehaviour:
   - {fileID: 3630948006256837068, guid: 1c0aad1e055135cb0939e15226797977, type: 3}
   startLanes:
   - {fileID: 569347202}
-  - {fileID: 601934111}
-  - {fileID: 666486031}
   - {fileID: 978685996}
+  - {fileID: 666486031}
+  - {fileID: 601934111}
   endLanes:
   - {fileID: 2048871910}
   - {fileID: 1910812465}
@@ -1360,6 +1360,10 @@ PrefabInstance:
       value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 4557046805659030465, guid: 4888ecf884ff0923e887d47d2f467300, type: 3}
+      propertyPath: laneConfigurations.Array.size
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4557046805659030465, guid: 4888ecf884ff0923e887d47d2f467300, type: 3}
       propertyPath: ClosedLanes.Array.data[0].isClosed
       value: 0
       objectReference: {fileID: 0}
@@ -1374,6 +1378,14 @@ PrefabInstance:
     - target: {fileID: 4557046805659030465, guid: 4888ecf884ff0923e887d47d2f467300, type: 3}
       propertyPath: closedLanes.Array.data[0].splineIndex
       value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 4557046805659030465, guid: 4888ecf884ff0923e887d47d2f467300, type: 3}
+      propertyPath: laneConfigurations.Array.data[0].IsClosed
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 4557046805659030465, guid: 4888ecf884ff0923e887d47d2f467300, type: 3}
+      propertyPath: laneConfigurations.Array.data[0].SplineIndex
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 5578017509042098893, guid: 4888ecf884ff0923e887d47d2f467300, type: 3}
       propertyPath: m_LocalPosition.x

@@ -12,6 +12,7 @@ public class LaneEdge
 
     public readonly int SplineIndex;
     public readonly float Length;
+    public IntersectionManager Intersection;
 
     readonly SplineContainer container;
 

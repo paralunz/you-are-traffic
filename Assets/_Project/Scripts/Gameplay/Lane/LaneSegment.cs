@@ -13,12 +13,22 @@ public class LaneSegment : MonoBehaviour
         public bool IsClosed;
     }
 
-    public IReadOnlyList<LaneEdge> Lanes { get; private set; }
+    public List<LaneEdge> Lanes { get; private set; }
+    public IntersectionManager Intersection
+    {
+        get => intersection;
+        set
+        {
+            intersection = value;
+            ApplyIntersection();
+        }
+    }
 
     [SerializeField] LaneDirection laneDirection;
     [SerializeField] List<LaneConfig> laneConfigurations = new();
 
     SplineContainer container;
+    IntersectionManager intersection;
 
     public void SetLanesClosed(bool isClosed)
     {
@@ -26,16 +36,28 @@ public class LaneSegment : MonoBehaviour
             edge.IsClosed = isClosed;
     }
 
-    void Awake()
+    public void BuildLanes()
     {
-        container = GetComponent<SplineContainer>();
-        List<LaneEdge> lanes = new(container.Splines.Count);
+        if (container == null)
+            container = GetComponent<SplineContainer>();
+
+        Lanes = new(container.Splines.Count);
 
         for (int i = 0; i < container.Splines.Count; ++i)
-            lanes.Add(new LaneEdge(container, i, laneDirection));
+            Lanes.Add(new LaneEdge(container, i, laneDirection));
 
-        Lanes = lanes.AsReadOnly();
         ApplyLaneConfigurations();
+        ApplyIntersection();
+    }
+
+    void Awake() => BuildLanes();
+
+    void ApplyIntersection()
+    {
+        if (Lanes == null) return;
+
+        foreach (LaneEdge lane in Lanes)
+            lane.Intersection = intersection;
     }
 
     void ApplyLaneConfigurations()
@@ -53,7 +75,6 @@ public class LaneSegment : MonoBehaviour
                 Debug.LogWarning($"Invalid lane index {config.SplineIndex}", this);
                 continue;
             }
-
             Lanes[config.SplineIndex].IsClosed = config.IsClosed;
         }
     }

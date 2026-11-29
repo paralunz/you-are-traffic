@@ -91,7 +91,7 @@ Rigidbody:
   m_ImplicitTensor: 1
   m_UseGravity: 1
   m_IsKinematic: 1
-  m_Interpolate: 0
+  m_Interpolate: 1
   m_Constraints: 0
   m_CollisionDetection: 0
 --- !u!65 &6751411410924713763
@@ -109,7 +109,7 @@ BoxCollider:
     serializedVersion: 2
     m_Bits: 0
   m_LayerOverridePriority: 0
-  m_IsTrigger: 0
+  m_IsTrigger: 1
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
@@ -128,7 +128,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CarController
   maxSpeed: 10
-  acceleration: 4
+  acceleration: 12
   deceleration: 20
   carLayerMask:
     serializedVersion: 2
@@ -137,6 +137,7 @@ MonoBehaviour:
   detectorRadius: 0.5
   brakingDistance: 6
   stopGap: 2
+  hardStopDistance: 0.25
   startLane: {fileID: 0}
   startLaneIndex: 0
   endLane: {fileID: 0}

@@ -12,6 +12,7 @@ public class TrafficLight : MonoBehaviour
     [SerializeField] Material greenIndicator;
     [SerializeField] LaneSegment managedLane;
     [SerializeField] float switchDelay = 3f;
+    [SerializeField] TrafficLight mirror;
 
     Camera cam;
     TrafficState currentState = TrafficState.Go;
@@ -26,12 +27,15 @@ public class TrafficLight : MonoBehaviour
     void Start()
     {
         bool isSegmentClosed = false;
-        foreach (LaneEdge lane in managedLane.Lanes)
+        if (managedLane != null)
         {
-            if (lane.IsClosed == true)
+            foreach (LaneEdge lane in managedLane.Lanes)
             {
-                isSegmentClosed = true;
-                break;
+                if (lane.IsClosed)
+                {
+                    isSegmentClosed = true;
+                    break;
+                }
             }
         }
 
@@ -64,19 +68,24 @@ public class TrafficLight : MonoBehaviour
             Collider col = hitResults[i].collider;
             if (col != null && col.transform.IsChildOf(transform))
             {
-                TriggerStateSwitch();
+                TriggerStateSwitch(propagateToMirror: true);
                 break;
             }
         }
     }
 
-    void TriggerStateSwitch()
+    public void TriggerStateSwitch(bool propagateToMirror = true)
     {
         if (currentState == TrafficState.Caution)
             return;
 
         StopSwitchRoutine();
         switchRoutine = StartCoroutine(SwitchState(currentState));
+
+        if (propagateToMirror && mirror != null)
+        {
+            mirror.TriggerStateSwitch(propagateToMirror: false);
+        }
     }
 
     void StopSwitchRoutine()
@@ -91,7 +100,7 @@ public class TrafficLight : MonoBehaviour
     IEnumerator SwitchState(TrafficState startState)
     {
         currentState = TrafficState.Caution;
-        if (startState == TrafficState.Go)
+        if (startState == TrafficState.Go && managedLane != null)
             managedLane.SetLanesClosed(true);
         UpdateIndicatorMaterial();
 
@@ -102,7 +111,8 @@ public class TrafficLight : MonoBehaviour
         else
         {
             currentState = TrafficState.Go;
-            managedLane.SetLanesClosed(false);
+            if (managedLane != null)
+                managedLane.SetLanesClosed(false);
         }
 
         UpdateIndicatorMaterial();

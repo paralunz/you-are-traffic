@@ -115,7 +115,7 @@ public class TrafficSpawner : MonoBehaviour
             prefab.SpawnBoxSize * 0.5f,
             rotation,
             carLayer,
-            QueryTriggerInteraction.Ignore);
+            QueryTriggerInteraction.Collide);
     }
 
     void HandlePathFinished(CarController car)

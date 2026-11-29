@@ -36,6 +36,8 @@ public class CarController : MonoBehaviour
     float currentSpeed;
     float laneProgress;
 
+    bool hasCrashed;
+
     public void SetRoute(LaneSegment startLane, LaneSegment endLane, int startLaneIndex, int endLaneIndex)
     {
         this.startLane = startLane;
@@ -44,6 +46,12 @@ public class CarController : MonoBehaviour
         this.endLaneIndex = endLaneIndex;
         BuildPath(maxSpeed);
     }
+
+    public LaneEdge CurrentLane => GetLane(currentIndex);
+    LaneEdge NextLane => GetLane(currentIndex + 1);
+
+    LaneEdge GetLane(int index) =>
+        lanePath != null && index >= 0 && index < lanePath.Count ? lanePath[index] : null;
 
     void Awake()
     {
@@ -69,6 +77,23 @@ public class CarController : MonoBehaviour
         currentSpeed = Mathf.MoveTowards(currentSpeed, targetSpeed, rate * Time.fixedDeltaTime);
         FollowPath();
     }
+
+    void OnTriggerEnter(Collider hitCollider)
+    {
+        Rigidbody body = hitCollider.attachedRigidbody;
+        if (body == null || !body.TryGetComponent(out CarController other)) return;
+        if (other == this || hasCrashed || other.hasCrashed) return;
+
+        if (CurrentLane == null || other.CurrentLane == null) return;
+        if (CurrentLane.Direction == other.CurrentLane.Direction) return; // <-- here
+
+        hasCrashed = other.hasCrashed = true;
+        Debug.Log($"Collision between {name} and {other.name}");
+
+        Destroy(gameObject);
+        Destroy(other.gameObject);
+    }
+
 
     void BuildPath(float initialSpeed)
     {
@@ -115,7 +140,10 @@ public class CarController : MonoBehaviour
         if (laneProgress >= 1f)
         {
             laneProgress -= 1f;
+            LaneEdge previous = lanePath[currentIndex];
             ++currentIndex;
+            if (previous.Intersection != null)
+                previous.Intersection.Release(this, previous);
 
             if (currentIndex >= lanePath.Count)
             {
@@ -149,7 +177,7 @@ public class CarController : MonoBehaviour
             rb.MoveRotation(Quaternion.LookRotation(tangent, Vector3.up));
     }
 
-    readonly RaycastHit[] hitBuffer = new RaycastHit[4];
+    readonly RaycastHit[] hitBuffer = new RaycastHit[32];
     float GetTargetSpeed()
     {
         int hitCount = Physics.SphereCastNonAlloc(
@@ -159,21 +187,36 @@ public class CarController : MonoBehaviour
             hitBuffer,
             brakingDistance,
             carLayerMask,
-            QueryTriggerInteraction.Ignore
+            QueryTriggerInteraction.Collide
         );
 
         float distance = float.MaxValue;
+        bool carAhead = false;
 
         for (int i = 0; i < hitCount; ++i)
         {
             RaycastHit hit = hitBuffer[i];
-            if (hit.rigidbody != rb && hit.distance < distance)
+            if (hit.rigidbody == rb) continue;
+
+            if (hit.rigidbody != null
+                && hit.rigidbody.TryGetComponent(out CarController other))
             {
-                distance = hit.distance;
+                LaneEdge theirs = other.CurrentLane;
+
+                // Different direction: act as if it doesn't exist
+                if (theirs == null || theirs.Direction != CurrentLane.Direction) continue;
+
+                // Only follow cars on my lane or the one I'm entering
+                if (theirs != CurrentLane && theirs != NextLane) continue;
+
+                if (theirs == CurrentLane) carAhead = true;
             }
+
+            if (hit.distance < distance)
+                distance = hit.distance;
         }
 
-        if (IsNextLaneBlocked())
+        if (IsNextLaneBlocked(carAhead))
         {
             float laneDistance = Vector3.Distance(rb.position, lanePath[currentIndex + 1].GetPosition(0f));
             distance = Mathf.Min(distance, laneDistance);
@@ -199,14 +242,29 @@ public class CarController : MonoBehaviour
         return Mathf.Min(maxSpeed, Mathf.Sqrt(2f * deceleration * room));
     }
 
-    bool IsNextLaneBlocked()
+    bool IsNextLaneBlocked(bool carAhead)
     {
         int nextIndex = currentIndex + 1;
-        if (nextIndex < 0 || nextIndex >= lanePath.Count)
-        {
-            return false;
-        }
-        return lanePath[nextIndex].IsClosed;
+        if (nextIndex >= lanePath.Count) return false;
+
+        LaneEdge next = lanePath[nextIndex];
+        if (next.IsClosed) return true;
+        if (next.Intersection == null) return false;
+
+        float remaining = (1f - laneProgress) * lanePath[currentIndex].Length;
+        if (remaining > brakingDistance) return false;
+
+        // Only the front car may reserve
+        return carAhead || !next.Intersection.TryReserve(this, next);
+    }
+
+    void OnDisable()
+    {
+        if (lanePath == null) return;
+
+        for (int i = currentIndex; i <= currentIndex + 1 && i < lanePath.Count; i++)
+            if (lanePath[i].Intersection != null)
+                lanePath[i].Intersection.Release(this);
     }
 
 #if UNITY_EDITOR
