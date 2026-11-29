@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -22,11 +23,26 @@ public class CarController : MonoBehaviour
     [SerializeField] LaneSegment endLane;
     [SerializeField, Min(0)] int endLaneIndex = 0;
 
+    [Header("Spawn Clearance")]
+    [field: SerializeField] public Vector3 SpawnBoxCenter { get; private set; }
+    [field: SerializeField] public Vector3 SpawnBoxSize { get; private set; } = Vector3.one;
+
+    public Action<CarController> PathFinished;
+
     Rigidbody rb;
     List<LaneEdge> lanePath;
     int currentIndex;
     float currentSpeed;
     float laneProgress;
+
+    public void SetRoute(LaneSegment startLane, LaneSegment endLane, int startLaneIndex, int endLaneIndex)
+    {
+        this.startLane = startLane;
+        this.endLane = endLane;
+        this.startLaneIndex = startLaneIndex;
+        this.endLaneIndex = endLaneIndex;
+        BuildPath(maxSpeed);
+    }
 
     void Awake()
     {
@@ -35,7 +51,8 @@ public class CarController : MonoBehaviour
 
     void Start()
     {
-        BuildPath(maxSpeed);
+        if (lanePath == null)
+            BuildPath(maxSpeed);
     }
 
     void FixedUpdate()
@@ -91,16 +108,32 @@ public class CarController : MonoBehaviour
 
     void FollowPath()
     {
-        if (currentIndex >= lanePath.Count) return;
+        if (lanePath == null || currentIndex >= lanePath.Count) return;
 
         laneProgress += currentSpeed * Time.fixedDeltaTime / lanePath[currentIndex].Length;
         if (laneProgress >= 1f)
         {
             laneProgress -= 1f;
             ++currentIndex;
+
+            if (currentIndex >= lanePath.Count)
+            {
+                OnPathFinished();
+                return;
+            }
         }
 
         MoveAlongLane();
+    }
+
+    void OnPathFinished()
+    {
+        enabled = false;
+
+        if (PathFinished != null)
+            PathFinished.Invoke(this);
+        else
+            Destroy(gameObject);
     }
 
     void MoveAlongLane()
@@ -182,6 +215,10 @@ public class CarController : MonoBehaviour
         Gizmos.color = Color.yellow;
         Gizmos.DrawLine(stopEnd, brakeEnd);
         Gizmos.DrawWireSphere(brakeEnd, detectorRadius);
+
+        // Spawn Clearance
+        Gizmos.color = Color.pink;
+        Gizmos.DrawWireCube(SpawnBoxCenter, SpawnBoxSize);
     }
 #endif
 }

@@ -39,20 +39,10 @@ public class TrafficSpawner : MonoBehaviour
         StartCoroutine(SpawnLoop());
     }
 
-    void OnEnable()
-    {
-        CarController.OnFinishedPath += HandleFinishedPath;
-    }
-
-    void OnDisable()
-    {
-        CarController.OnFinishedPath -= HandleFinishedPath;
-    }
-
     bool ValidateLanes(List<LaneSegment> segments, string listName)
     {
         bool isValid = segments != null && segments.Count > 0 &&
-            !segments.Exists(segment => segment == null || segment.lanes == null || segment.lanes.Count == 0);
+            !segments.Exists(segment => segment == null || segment.Lanes == null || segment.Lanes.Count == 0);
 
         if (!isValid)
             Debug.LogError($"[{name}] {listName} is empty, or has a missing or laneless entry.", this);
@@ -89,14 +79,14 @@ public class TrafficSpawner : MonoBehaviour
 
         LaneSegment startLane = startLanes[Random.Range(0, startLanes.Count)];
         LaneSegment endLane = endLanes[Random.Range(0, endLanes.Count)];
-        int startIndex = Random.Range(0, startLane.lanes.Count);
-        int endIndex = Random.Range(0, endLane.lanes.Count);
+        int startIndex = Random.Range(0, startLane.Lanes.Count);
+        int endIndex = Random.Range(0, endLane.Lanes.Count);
 
-        LaneEdge startEdge = startLane.lanes[startIndex];
-        LaneEdge endEdge = endLane.lanes[endIndex];
-        if (startEdge.laneDirection != endEdge.laneDirection) return false;
+        LaneEdge startEdge = startLane.Lanes[startIndex];
+        LaneEdge endEdge = endLane.Lanes[endIndex];
+        if (startEdge.Direction != endEdge.Direction) return false;
 
-        Vector3 spawnPosition = startEdge.StartPosition;
+        Vector3 spawnPosition = startEdge.GetPosition(0f);
         Vector3 tangent = startEdge.GetTangent(0f);
         Quaternion spawnRotation = tangent.sqrMagnitude > 0.0001f
             ? Quaternion.LookRotation(tangent, Vector3.up)
@@ -107,6 +97,7 @@ public class TrafficSpawner : MonoBehaviour
 
         CarController car = Instantiate(pendingPrefab, spawnPosition, spawnRotation);
         car.SetRoute(startLane, endLane, startIndex, endIndex);
+        car.PathFinished += HandlePathFinished;
         if (!car.enabled) // SetRoute calls BuildPath, and if that fails, car.enabled is still set to false
         {
             Destroy(car.gameObject);
@@ -127,9 +118,9 @@ public class TrafficSpawner : MonoBehaviour
             QueryTriggerInteraction.Ignore);
     }
 
-    void HandleFinishedPath(CarController car)
+    void HandlePathFinished(CarController car)
     {
-        if (car != null)
-            Destroy(car.gameObject);
+        car.PathFinished -= HandlePathFinished;
+        Destroy(car.gameObject);
     }
 }

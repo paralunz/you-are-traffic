@@ -1,5 +1,4 @@
 using System.Collections;
-using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -27,9 +26,9 @@ public class TrafficLight : MonoBehaviour
     void Start()
     {
         bool isSegmentClosed = false;
-        foreach (LaneEdge lane in managedLane.lanes)
+        foreach (LaneEdge lane in managedLane.Lanes)
         {
-            if (lane.isClosed == true)
+            if (lane.IsClosed == true)
             {
                 isSegmentClosed = true;
                 break;

@@ -20,6 +20,12 @@ public class LaneSegment : MonoBehaviour
 
     SplineContainer container;
 
+    public void SetLanesClosed(bool isClosed)
+    {
+        foreach (LaneEdge edge in Lanes)
+            edge.IsClosed = isClosed;
+    }
+
     void Awake()
     {
         container = GetComponent<SplineContainer>();

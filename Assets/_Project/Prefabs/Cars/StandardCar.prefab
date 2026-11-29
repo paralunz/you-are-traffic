@@ -134,12 +134,15 @@ MonoBehaviour:
     serializedVersion: 2
     m_Bits: 128
   carDetector: {fileID: 4542484184219278317}
-  brakingDistance: 3
+  detectorRadius: 0.5
+  brakingDistance: 6
   stopGap: 2
   startLane: {fileID: 0}
   startLaneIndex: 0
   endLane: {fileID: 0}
   endLaneIndex: 0
+  <SpawnBoxCenter>k__BackingField: {x: 0, y: 0.75, z: 0}
+  <SpawnBoxSize>k__BackingField: {x: 2, y: 1.5, z: 5}
 --- !u!1001 &4675259627155678243
 PrefabInstance:
   m_ObjectHideFlags: 0

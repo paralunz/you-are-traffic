@@ -51,7 +51,8 @@ MonoBehaviour:
   redIndicator: {fileID: 2100000, guid: 058522b0a47569a8b8121e0efead8c4e, type: 2}
   yellowIndicator: {fileID: 2100000, guid: a2a86154f5229382d9c3ae38c85c9136, type: 2}
   greenIndicator: {fileID: 2100000, guid: 91e3cbe095e980ccda9843134ece5f4f, type: 2}
-  switchDelay: 3
+  managedLane: {fileID: 0}
+  switchDelay: 1
 --- !u!65 &6388621681005938969
 BoxCollider:
   m_ObjectHideFlags: 0
