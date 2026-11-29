@@ -1427,7 +1427,8 @@ PrefabInstance:
       propertyPath: closedLanes.Array.size
       value: 0
       objectReference: {fileID: 0}
-    m_RemovedComponents: []
+    m_RemovedComponents:
+    - {fileID: 7887146934831963185, guid: 4888ecf884ff0923e887d47d2f467300, type: 3}
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
     m_AddedComponents: []

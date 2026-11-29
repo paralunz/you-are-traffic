@@ -127,25 +127,13 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f37e6b3d4dc65bcbc91c0e7a409fc2f2, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CarController
-  maxSpeed: 5
+  maxSpeed: 10
   acceleration: 4
-  deceleration: 25
-  brakingDistance: 2
-  brakingSafetyFactor: 1.5
-  stopEpsilon: 0.05
+  deceleration: 20
   startLane: {fileID: 0}
   startLaneIndex: 0
   endLane: {fileID: 0}
   endLaneIndex: 0
-  detectTransform: {fileID: 4542484184219278317}
-  detectDistance: 6
-  detectRadius: 1
-  detectLayer:
-    serializedVersion: 2
-    m_Bits: 128
-  spawnBoxCenter: {x: 0, y: 0.75, z: 0}
-  spawnBoxSize: {x: 1.5, y: 1.5, z: 6}
-  deadlockConfirmTime: 1.5
 --- !u!1001 &4675259627155678243
 PrefabInstance:
   m_ObjectHideFlags: 0

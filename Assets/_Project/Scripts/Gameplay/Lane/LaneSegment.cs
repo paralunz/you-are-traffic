@@ -28,20 +28,36 @@ public class LaneSegment : MonoBehaviour
         for (int i = 0; i < container.Splines.Count; ++i)
             lanes.Add(new LaneEdge(container, i, laneDirection));
 
+        Lanes = lanes.AsReadOnly();
+        ApplyLaneConfigurations();
+    }
+
+    void ApplyLaneConfigurations()
+    {
+        if (Lanes == null)
+            return;
+
+        for (int i = 0; i < Lanes.Count; ++i)
+            Lanes[i].IsClosed = false;
+
         foreach (LaneConfig config in laneConfigurations)
         {
-            if (config.SplineIndex < 0 || config.SplineIndex >= lanes.Count)
+            if (config.SplineIndex < 0 || config.SplineIndex >= Lanes.Count)
             {
                 Debug.LogWarning($"Invalid lane index {config.SplineIndex}", this);
                 continue;
             }
-            lanes[config.SplineIndex].IsClosed = config.IsClosed;
-        }
 
-        Lanes = lanes.AsReadOnly();
+            Lanes[config.SplineIndex].IsClosed = config.IsClosed;
+        }
     }
 
 #if UNITY_EDITOR
+    void OnValidate()
+    {
+        ApplyLaneConfigurations();
+    }
+
     void OnDrawGizmosSelected()
     {
         if (UnityEditor.Selection.activeGameObject != gameObject)
