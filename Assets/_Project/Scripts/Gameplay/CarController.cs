@@ -9,6 +9,7 @@ public class CarController : MonoBehaviour
     [SerializeField, Min(0f)] float maxSpeed = 10f;
     [SerializeField, Min(0f)] float acceleration = 4f;
     [SerializeField, Min(0.01f)] float deceleration = 20f;
+    [SerializeField, Min(0f)] float angerTime = 10f;
 
     [Header("Car Detection")]
     [SerializeField] LayerMask carLayerMask;
@@ -37,6 +38,9 @@ public class CarController : MonoBehaviour
     float laneProgress;
 
     bool hasCrashed;
+    float stoppedTime;
+    bool isAngry;
+
 
     public void SetRoute(LaneSegment startLane, LaneSegment endLane, int startLaneIndex, int endLaneIndex)
     {
@@ -72,7 +76,8 @@ public class CarController : MonoBehaviour
             return;
         }
 
-        float targetSpeed = GetTargetSpeed();
+        UpdateAnger();
+        float targetSpeed = isAngry ? maxSpeed : GetTargetSpeed();
         float rate = targetSpeed < currentSpeed ? deceleration : acceleration;
         currentSpeed = Mathf.MoveTowards(currentSpeed, targetSpeed, rate * Time.fixedDeltaTime);
         FollowPath();
@@ -84,16 +89,35 @@ public class CarController : MonoBehaviour
         if (body == null || !body.TryGetComponent(out CarController other)) return;
         if (other == this || hasCrashed || other.hasCrashed) return;
 
-        if (CurrentLane == null || other.CurrentLane == null) return;
-        if (CurrentLane.Direction == other.CurrentLane.Direction) return; // <-- here
-
-        hasCrashed = other.hasCrashed = true;
+        hasCrashed = other.hasCrashed = true; // handle each crash once
         Debug.Log($"Collision between {name} and {other.name}");
 
         Destroy(gameObject);
         Destroy(other.gameObject);
     }
 
+    void UpdateAnger()
+    {
+        if (isAngry) return;
+
+        stoppedTime = currentSpeed < 0.1f ? stoppedTime + Time.fixedDeltaTime : 0f;
+        if (stoppedTime < angerTime) return;
+
+        isAngry = true;
+        Debug.Log($"{name} is angry!", this);
+        ReleaseIntersections(); // leave the queue so it doesn't hold others up
+    }
+
+    void ReleaseIntersections()
+    {
+        if (lanePath == null) return;
+
+        for (int i = currentIndex; i <= currentIndex + 1 && i < lanePath.Count; i++)
+            if (lanePath[i].Intersection != null)
+                lanePath[i].Intersection.Release(this);
+    }
+
+    void OnDisable() => ReleaseIntersections();
 
     void BuildPath(float initialSpeed)
     {
@@ -117,6 +141,8 @@ public class CarController : MonoBehaviour
 
         currentIndex = 0;
         currentSpeed = initialSpeed;
+        stoppedTime = 0f;
+        isAngry = false;
         laneProgress = 0f;
         enabled = true;
     }
@@ -256,15 +282,6 @@ public class CarController : MonoBehaviour
 
         // Only the front car may reserve
         return carAhead || !next.Intersection.TryReserve(this, next);
-    }
-
-    void OnDisable()
-    {
-        if (lanePath == null) return;
-
-        for (int i = currentIndex; i <= currentIndex + 1 && i < lanePath.Count; i++)
-            if (lanePath[i].Intersection != null)
-                lanePath[i].Intersection.Release(this);
     }
 
 #if UNITY_EDITOR

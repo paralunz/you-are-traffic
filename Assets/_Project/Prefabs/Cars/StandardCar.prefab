@@ -130,6 +130,7 @@ MonoBehaviour:
   maxSpeed: 10
   acceleration: 12
   deceleration: 20
+  angerTime: 10
   carLayerMask:
     serializedVersion: 2
     m_Bits: 128
