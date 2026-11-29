@@ -8,14 +8,19 @@ public class CarController : MonoBehaviour
     [SerializeField, Min(0f)] float maxSpeed = 10f;
     [SerializeField, Min(0f)] float acceleration = 4f;
     [SerializeField, Min(0.01f)] float deceleration = 20f;
-    [SerializeField, Min(0)] float brakingDistance = 3f;
+
+    [Header("Car Detection")]
+    [SerializeField] LayerMask carLayerMask;
+    [SerializeField] Transform carDetector;
+    [SerializeField, Min(0.01f)] float detectorRadius = 0.5f;
+    [SerializeField, Min(0f)] float brakingDistance = 6f;
+    [SerializeField, Min(0.01f)] float stopGap = 2f;
 
     [Header("Lane Pathfinding")]
     [SerializeField] LaneSegment startLane;
     [SerializeField, Min(0)] int startLaneIndex = 0;
     [SerializeField] LaneSegment endLane;
     [SerializeField, Min(0)] int endLaneIndex = 0;
-    [SerializeField, Min(0.01f)] float stoppingBuffer = 2f;
 
     Rigidbody rb;
     List<LaneEdge> lanePath;
@@ -36,7 +41,10 @@ public class CarController : MonoBehaviour
     void FixedUpdate()
     {
         if (currentIndex >= lanePath.Count)
+        {
             enabled = false;
+            return;
+        }
 
         float targetSpeed = GetTargetSpeed();
         float rate = targetSpeed < currentSpeed ? deceleration : acceleration;
@@ -86,9 +94,9 @@ public class CarController : MonoBehaviour
         if (currentIndex >= lanePath.Count) return;
 
         laneProgress += currentSpeed * Time.fixedDeltaTime / lanePath[currentIndex].Length;
-        if (laneProgress >= 1)
+        if (laneProgress >= 1f)
         {
-            laneProgress -= 1;
+            laneProgress -= 1f;
             ++currentIndex;
         }
 
@@ -107,36 +115,73 @@ public class CarController : MonoBehaviour
             rb.MoveRotation(Quaternion.LookRotation(tangent, Vector3.up));
     }
 
+    readonly RaycastHit[] hitBuffer = new RaycastHit[4];
     float GetTargetSpeed()
     {
-        if (!IsNextLaneBlocked())
+        int hitCount = Physics.SphereCastNonAlloc(
+            carDetector.position,
+            detectorRadius,
+            carDetector.forward,
+            hitBuffer,
+            brakingDistance,
+            carLayerMask,
+            QueryTriggerInteraction.Ignore
+        );
+
+        float distance = float.MaxValue;
+
+        for (int i = 0; i < hitCount; ++i)
+        {
+            RaycastHit hit = hitBuffer[i];
+            if (hit.rigidbody != rb && hit.distance < distance)
+            {
+                distance = hit.distance;
+            }
+        }
+
+        if (IsNextLaneBlocked())
+        {
+            float laneDistance = Vector3.Distance(rb.position, lanePath[currentIndex + 1].GetPosition(0f));
+            distance = Mathf.Min(distance, laneDistance);
+        }
+
+        if (distance == float.MaxValue)
             return maxSpeed;
 
-        float distance = Vector3.Distance(rb.position, lanePath[currentIndex + 1].GetPosition(0f)) - stoppingBuffer;
-
-        if (distance <= 0f)
-            return 0f;
-
-        float brakingSpeed = Mathf.Sqrt(2f * deceleration * distance);
-        return Mathf.Min(maxSpeed, brakingSpeed);
+        float room = Mathf.Max(0f, distance - stopGap);
+        return Mathf.Min(maxSpeed, Mathf.Sqrt(2f * deceleration * room));
     }
 
     bool IsNextLaneBlocked()
     {
         int nextIndex = currentIndex + 1;
         if (nextIndex < 0 || nextIndex >= lanePath.Count)
+        {
             return false;
-
+        }
         return lanePath[nextIndex].IsClosed;
     }
 
 #if UNITY_EDITOR
     void OnDrawGizmosSelected()
     {
-        UnityEditor.Handles.color = Color.red;
-        UnityEditor.Handles.DrawWireDisc(transform.position, Vector3.up, brakingDistance);
-        UnityEditor.Handles.color = Color.yellow;
-        UnityEditor.Handles.DrawWireDisc(transform.position, Vector3.up, stoppingBuffer);
+        if (carDetector == null) return;
+
+        Vector3 origin = carDetector.position;
+        Vector3 forward = carDetector.forward;
+
+        Vector3 stopEnd = origin + forward * stopGap;
+        Vector3 brakeEnd = origin + forward * brakingDistance;
+
+        // Stop gap line & end cap
+        Gizmos.color = Color.red;
+        Gizmos.DrawLine(origin, stopEnd);
+        Gizmos.DrawWireSphere(stopEnd, detectorRadius);
+
+        // Braking distance line & end cap
+        Gizmos.color = Color.yellow;
+        Gizmos.DrawLine(stopEnd, brakeEnd);
+        Gizmos.DrawWireSphere(brakeEnd, detectorRadius);
     }
 #endif
 }
