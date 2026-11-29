@@ -16,6 +16,7 @@ public class CarController : MonoBehaviour
     [SerializeField, Min(0.01f)] float detectorRadius = 0.5f;
     [SerializeField, Min(0f)] float brakingDistance = 6f;
     [SerializeField, Min(0.01f)] float stopGap = 2f;
+    [SerializeField, Min(0.01f)] float hardStopDistance = 0.25f;
 
     [Header("Lane Pathfinding")]
     [SerializeField] LaneSegment startLane;
@@ -181,7 +182,20 @@ public class CarController : MonoBehaviour
         if (distance == float.MaxValue)
             return maxSpeed;
 
+        // Hard emergency stop if within 0.5m (also catches distance == 0 when overlapping)
+        if (distance <= hardStopDistance)
+        {
+            currentSpeed = 0f;
+            return 0f;
+        }
+
         float room = Mathf.Max(0f, distance - stopGap);
+        if (room <= hardStopDistance)
+        {
+            currentSpeed = 0f;
+            return 0f;
+        }
+
         return Mathf.Min(maxSpeed, Mathf.Sqrt(2f * deceleration * room));
     }
 
