@@ -12,6 +12,9 @@ public class HudDisplayController : MonoBehaviour
     [Header("Light State")]
     public TMP_Text lightStateText;
     public Image lightStateBadge;
+    public Image redLampImage;
+    public Image yellowLampImage;
+    public Image greenLampImage;
 
     [Header("Happiness")]
     public TMP_Text laneHappinessText;
@@ -29,6 +32,12 @@ public class HudDisplayController : MonoBehaviour
     public int previewScore = 0;
     public int previewLevel = 1;
     public float previewTimerSeconds = 60f;
+    public string previewLightState = "RED";
+
+    private static readonly Color RedActive = new Color(1.00f, 0.24f, 0.24f, 1.00f);
+    private static readonly Color YellowActive = new Color(1.00f, 0.82f, 0.15f, 1.00f);
+    private static readonly Color GreenActive = new Color(0.20f, 0.88f, 0.42f, 1.00f);
+    private static readonly Color LampDim = new Color(0.36f, 0.38f, 0.42f, 1.00f);
 
     private void Update()
     {
@@ -37,6 +46,7 @@ public class HudDisplayController : MonoBehaviour
         UpdateTimer(previewTimerSeconds);
         UpdateLaneHappiness(Happiness);
         UpdatePedestrianHappiness(Crosswalk);
+        SetLightState(previewLightState, Color.white);
     }
 
     public void UpdateScore(int score)
@@ -78,10 +88,51 @@ public class HudDisplayController : MonoBehaviour
 
     public void SetLightState(string stateLabel, Color badgeColor)
     {
-        if (lightStateText != null)
-            lightStateText.text = stateLabel;
-        if (lightStateBadge != null)
+        string normalized = (stateLabel ?? string.Empty).Trim().ToUpperInvariant();
+
+        bool isRed = normalized == "RED" || normalized == "ALL RED" || normalized == "STOP";
+        bool isYellow = normalized == "YELLOW" || normalized == "CAUTION" || normalized == "COOLDOWN";
+        bool isGreen = normalized == "GREEN" || normalized == "GO";
+
+        bool hasCustomColor = badgeColor.a > 0f && badgeColor != Color.white;
+        if (lightStateBadge != null && hasCustomColor)
             lightStateBadge.color = badgeColor;
+
+        ApplyLampVisual(redLampImage, RedActive, isRed);
+        ApplyLampVisual(yellowLampImage, YellowActive, isYellow);
+        ApplyLampVisual(greenLampImage, GreenActive, isGreen);
+
+        if (lightStateText == null)
+            return;
+
+        if (isRed)
+        {
+            lightStateText.text = normalized == "ALL RED" ? "ALL RED" : "RED";
+            lightStateText.color = hasCustomColor ? badgeColor : RedActive;
+        }
+        else if (isYellow)
+        {
+            lightStateText.text = "YELLOW";
+            lightStateText.color = hasCustomColor ? badgeColor : YellowActive;
+        }
+        else if (isGreen)
+        {
+            lightStateText.text = "GREEN";
+            lightStateText.color = hasCustomColor ? badgeColor : GreenActive;
+        }
+        else
+        {
+            lightStateText.text = string.IsNullOrEmpty(normalized) ? "OFF" : normalized;
+            lightStateText.color = hasCustomColor ? badgeColor : Color.white;
+        }
+    }
+    private void ApplyLampVisual(Image lamp, Color activeColor, bool isActive)
+    {
+        if (lamp == null)
+            return;
+
+        lamp.color = isActive ? activeColor : LampDim;
+        lamp.transform.localScale = isActive ? Vector3.one * 1.12f : Vector3.one * 0.92f;
     }
 
     public void TriggerGameOver(string reason)
