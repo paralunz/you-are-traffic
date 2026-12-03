@@ -37,7 +37,26 @@ public class HudDisplayController : MonoBehaviour
     private static readonly Color RedActive = new Color(1.00f, 0.24f, 0.24f, 1.00f);
     private static readonly Color YellowActive = new Color(1.00f, 0.82f, 0.15f, 1.00f);
     private static readonly Color GreenActive = new Color(0.20f, 0.88f, 0.42f, 1.00f);
-    private static readonly Color LampDim = new Color(0.36f, 0.38f, 0.42f, 1.00f);
+    private static readonly Color LampDim = new Color(0.32f, 0.35f, 0.40f, 0.45f);
+    private static readonly Color BarHealthy = new Color(0.16f, 0.83f, 0.49f, 1.00f);
+    private static readonly Color BarWarning = new Color(1.00f, 0.76f, 0.16f, 1.00f);
+    private static readonly Color BarCritical = new Color(0.95f, 0.24f, 0.31f, 1.00f);
+
+    private Image laneFillImage;
+    private Image pedestrianFillImage;
+
+    private void Awake()
+    {
+        CacheSliderFillImages();
+    }
+
+    private void CacheSliderFillImages()
+    {
+        if (laneFillImage == null && laneHappinessSlider != null && laneHappinessSlider.fillRect != null)
+            laneFillImage = laneHappinessSlider.fillRect.GetComponent<Image>();
+        if (pedestrianFillImage == null && pedestrianHappinessSlider != null && pedestrianHappinessSlider.fillRect != null)
+            pedestrianFillImage = pedestrianHappinessSlider.fillRect.GetComponent<Image>();
+    }
 
     private void Update()
     {
@@ -64,26 +83,45 @@ public class HudDisplayController : MonoBehaviour
     public void UpdateTimer(float seconds)
     {
         int wholeSeconds = Mathf.Max(0, Mathf.CeilToInt(seconds));
+        int mins = wholeSeconds / 60;
+        int secs = wholeSeconds % 60;
         if (timerText != null)
-            timerText.text = $"Time Left\n{wholeSeconds}s";
+            timerText.text = $"Time Left\n{mins}:{secs:00}";
     }
 
     public void UpdateLaneHappiness(float happiness)
     {
+        CacheSliderFillImages();
         float clamped = Mathf.Clamp(happiness, 0f, 100f);
         if (laneHappinessText != null)
             laneHappinessText.text = $"Happiness: {Mathf.RoundToInt(clamped)}%";
         if (laneHappinessSlider != null)
             laneHappinessSlider.value = clamped / 100f;
+        ApplyBarColor(laneFillImage, clamped);
     }
 
     public void UpdatePedestrianHappiness(float happiness)
     {
+        CacheSliderFillImages();
         float clamped = Mathf.Clamp(happiness, 0f, 100f);
         if (pedestrianHappinessText != null)
             pedestrianHappinessText.text = $"Crosswalk: {Mathf.RoundToInt(clamped)}%";
         if (pedestrianHappinessSlider != null)
             pedestrianHappinessSlider.value = clamped / 100f;
+        ApplyBarColor(pedestrianFillImage, clamped);
+    }
+
+    private static void ApplyBarColor(Image fillImage, float happiness)
+    {
+        if (fillImage == null)
+            return;
+
+        if (happiness >= 60f)
+            fillImage.color = BarHealthy;
+        else if (happiness >= 30f)
+            fillImage.color = BarWarning;
+        else
+            fillImage.color = BarCritical;
     }
 
     public void SetLightState(string stateLabel, Color badgeColor)
