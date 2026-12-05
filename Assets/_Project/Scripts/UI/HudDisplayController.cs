@@ -180,4 +180,18 @@ public class HudDisplayController : MonoBehaviour
         if (gameOverPanel != null)
             gameOverPanel.SetActive(true);
     }
+
+    public void ResetSession(int level)
+    {
+        previewLevel = Mathf.Clamp(level, 1, 3);
+        previewScore = 0;
+        previewTimerSeconds = 300f;
+        Happiness = 100f;
+        Crosswalk = 100f;
+        UpdateLevel(previewLevel);
+        UpdateScore(previewScore);
+        UpdateTimer(previewTimerSeconds);
+        UpdateLaneHappiness(Happiness);
+        UpdatePedestrianHappiness(Crosswalk);
+    }
 }

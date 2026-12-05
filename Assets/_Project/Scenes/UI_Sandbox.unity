@@ -612,6 +612,7 @@ RectTransform:
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 1462051405}
+  - {fileID: 9000000000000000003}
   - {fileID: 1583960196}
   - {fileID: 812559401}
   - {fileID: 41836768}
@@ -635,9 +636,16 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SimpleUIFlow
   mainMenuPanel: {fileID: 1462051404}
+  selectLevelPanel: {fileID: 9000000000000000002}
   labelsPanel: {fileID: 1583960195}
   pausePanel: {fileID: 812559400}
   gameOverPanel: {fileID: 41836767}
+  hudController: {fileID: 584117625}
+  level1ButtonImage: {fileID: 9000000000000000004}
+  level2ButtonImage: {fileID: 9000000000000000005}
+  level3ButtonImage: {fileID: 9000000000000000006}
+  selectedLevelColor: {r: 1, g: 0.8352941, b: 0.23529412, a: 1}
+  unselectedLevelColor: {r: 1, g: 1, b: 1, a: 1}
   labelsCanvasGroup: {fileID: 0}
   pausedHudAlpha: 0.35
 --- !u!114 &584117625
@@ -655,17 +663,17 @@ MonoBehaviour:
   scoreText: {fileID: 803255610}
   levelText: {fileID: 4251746923986333795}
   timerText: {fileID: 387707923}
-  lightStateText: {fileID: 1086223429}
-  lightStateBadge: {fileID: 4251746923986333793}
-  redLampImage: {fileID: 184269673}
-  yellowLampImage: {fileID: 275737608}
-  greenLampImage: {fileID: 2000970639}
-  laneHappinessText: {fileID: 176061043}
-  laneHappinessSlider: {fileID: 4251746923986333792}
-  pedestrianHappinessText: {fileID: 451744046}
-  pedestrianHappinessSlider: {fileID: 4251746923986333791}
+  lightStateText: {fileID: 0}
+  lightStateBadge: {fileID: 0}
+  redLampImage: {fileID: 0}
+  yellowLampImage: {fileID: 0}
+  greenLampImage: {fileID: 0}
+  laneHappinessText: {fileID: 0}
+  laneHappinessSlider: {fileID: 0}
+  pedestrianHappinessText: {fileID: 0}
+  pedestrianHappinessSlider: {fileID: 0}
   gameOverPanel: {fileID: 41836767}
-  gameOverReasonText: {fileID: 1822417501}
+  gameOverReasonText: {fileID: 0}
   Happiness: 100
   Crosswalk: 49.7
   previewScore: 0
@@ -1142,10 +1150,6 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 584117623}
     m_Modifications:
-    - target: {fileID: 5000000000000000061, guid: 8ce0d334593e676469e1eedda3314beb, type: 3}
-      propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[0].m_Target
-      value: 
-      objectReference: {fileID: 584117624}
     - target: {fileID: 7254494522628766430, guid: 8ce0d334593e676469e1eedda3314beb, type: 3}
       propertyPath: m_Pivot.x
       value: 0.5
@@ -1500,6 +1504,14 @@ PrefabInstance:
       propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[0].m_Target
       value: 
       objectReference: {fileID: 584117624}
+    - target: {fileID: 1000000000000000075, guid: 58f3ac5832dfabf4db03eff4fe44d414, type: 3}
+      propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[0].m_Target
+      value: 
+      objectReference: {fileID: 584117624}
+    - target: {fileID: 1000000000000000095, guid: 58f3ac5832dfabf4db03eff4fe44d414, type: 3}
+      propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[0].m_Target
+      value: 
+      objectReference: {fileID: 584117624}
     - target: {fileID: 5548898416554895848, guid: 58f3ac5832dfabf4db03eff4fe44d414, type: 3}
       propertyPath: m_Color.a
       value: 0
@@ -1510,6 +1522,90 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 58f3ac5832dfabf4db03eff4fe44d414, type: 3}
+--- !u!1 &9000000000000000002 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 6000000000000000001, guid: a1b2c3d4e5f64789a1b2c3d4e5f64789, type: 3}
+  m_PrefabInstance: {fileID: 9000000000000000001}
+  m_PrefabAsset: {fileID: 0}
+--- !u!224 &9000000000000000003 stripped
+RectTransform:
+  m_CorrespondingSourceObject: {fileID: 6000000000000000002, guid: a1b2c3d4e5f64789a1b2c3d4e5f64789, type: 3}
+  m_PrefabInstance: {fileID: 9000000000000000001}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &9000000000000000004 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 6000000000000000034, guid: a1b2c3d4e5f64789a1b2c3d4e5f64789, type: 3}
+  m_PrefabInstance: {fileID: 9000000000000000001}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
+--- !u!114 &9000000000000000005 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 6000000000000000054, guid: a1b2c3d4e5f64789a1b2c3d4e5f64789, type: 3}
+  m_PrefabInstance: {fileID: 9000000000000000001}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
+--- !u!114 &9000000000000000006 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 6000000000000000074, guid: a1b2c3d4e5f64789a1b2c3d4e5f64789, type: 3}
+  m_PrefabInstance: {fileID: 9000000000000000001}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
+--- !u!1001 &9000000000000000001
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 584117623}
+    m_Modifications:
+    - target: {fileID: 6000000000000000001, guid: a1b2c3d4e5f64789a1b2c3d4e5f64789, type: 3}
+      propertyPath: m_Name
+      value: SelectLevelPanel
+      objectReference: {fileID: 0}
+    - target: {fileID: 6000000000000000001, guid: a1b2c3d4e5f64789a1b2c3d4e5f64789, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6000000000000000035, guid: a1b2c3d4e5f64789a1b2c3d4e5f64789, type: 3}
+      propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[0].m_Target
+      value: 
+      objectReference: {fileID: 584117624}
+    - target: {fileID: 6000000000000000055, guid: a1b2c3d4e5f64789a1b2c3d4e5f64789, type: 3}
+      propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[0].m_Target
+      value: 
+      objectReference: {fileID: 584117624}
+    - target: {fileID: 6000000000000000075, guid: a1b2c3d4e5f64789a1b2c3d4e5f64789, type: 3}
+      propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[0].m_Target
+      value: 
+      objectReference: {fileID: 584117624}
+    - target: {fileID: 6000000000000000095, guid: a1b2c3d4e5f64789a1b2c3d4e5f64789, type: 3}
+      propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[0].m_Target
+      value: 
+      objectReference: {fileID: 584117624}
+    - target: {fileID: 6000000000000000115, guid: a1b2c3d4e5f64789a1b2c3d4e5f64789, type: 3}
+      propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[0].m_Target
+      value: 
+      objectReference: {fileID: 584117624}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: a1b2c3d4e5f64789a1b2c3d4e5f64789, type: 3}
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0
