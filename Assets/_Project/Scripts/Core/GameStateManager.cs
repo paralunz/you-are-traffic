@@ -122,7 +122,7 @@ public class GameStateManager : MonoBehaviour
 
     private static void ApplyTimeScale(GameState state)
     {
-        Time.timeScale = state == GameState.Paused ? 0f : 1f;
+        Time.timeScale = state == GameState.Playing ? 1f : 0f;
     }
 
     private void OnDestroy()
