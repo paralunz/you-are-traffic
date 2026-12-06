@@ -1337,6 +1337,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: LevelCanvas
       objectReference: {fileID: 0}
+    - target: {fileID: 7440959077741538013, guid: a030d8d2b32f7933ab1bd8aed5651d9b, type: 3}
+      propertyPath: cameraController
+      value: 
+      objectReference: {fileID: 330585548}
     - target: {fileID: 8990984382573747916, guid: a030d8d2b32f7933ab1bd8aed5651d9b, type: 3}
       propertyPath: m_Pivot.x
       value: 0

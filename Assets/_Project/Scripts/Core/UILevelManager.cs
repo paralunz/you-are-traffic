@@ -1,6 +1,7 @@
 using System;
 using UnityEngine;
 using UnityEngine.SceneManagement;
+using UnityEngine.UI;
 
 public class UILevelManager : MonoBehaviour
 {
@@ -9,12 +10,12 @@ public class UILevelManager : MonoBehaviour
     [SerializeField] GameObject pausePanel;
     [SerializeField] GameObject gameOverPanel;
 
-    [Header("Scenes")]
-    [SerializeField] string mainMenuScene = "MainMenu";
+    [Header("Pause Tint")]
+    [SerializeField] Image pauseTintOverlay;
+    [SerializeField] Color darkPauseTint = new(0f, 0f, 0f, 0.6f);
 
-    [Header("Pause Backdrop")]
-    [SerializeField] CanvasGroup labelsCanvasGroup;
-    [SerializeField, Range(0.1f, 1f)] float pausedHudAlpha = 0.35f;
+    [Header("Scene")]
+    [SerializeField] string mainMenuScene = "MainMenu";
 
     public event Action OnResumeRequested;
     public event Action OnRetryRequested;
@@ -25,8 +26,8 @@ public class UILevelManager : MonoBehaviour
 
     void Awake()
     {
-        if (labelsCanvasGroup == null && labelsPanel != null)
-            labelsCanvasGroup = labelsPanel.GetComponent<CanvasGroup>();
+        if (pauseTintOverlay != null)
+            pauseTintOverlay.color = darkPauseTint;
 
         ShowGameplay();
     }
@@ -34,8 +35,8 @@ public class UILevelManager : MonoBehaviour
     public void ShowGameplay()
     {
         Time.timeScale = 1f;
-        SetLabelsDimmed(false);
         SetPanels(labels: true, pause: false, gameOver: false);
+        SetTintActive(false);
     }
 
     public void TogglePause()
@@ -43,20 +44,23 @@ public class UILevelManager : MonoBehaviour
         if (pausePanel == null || IsGameOver)
             return;
 
+        if (IsPaused)
+            RequestResume();
+        else
+            OpenPause();
+    }
+
+    public void OpenPause()
+    {
+        if (pausePanel == null || IsGameOver)
+            return;
+
         if (labelsPanel != null && !labelsPanel.activeSelf)
             return;
 
-        bool openingPause = !pausePanel.activeSelf;
-        pausePanel.SetActive(openingPause);
-        Time.timeScale = openingPause ? 0f : 1f;
-        SetLabelsDimmed(openingPause);
-    }
-
-    public void ShowGameOver()
-    {
-        Time.timeScale = 1f;
-        SetLabelsDimmed(false);
-        SetPanels(labels: false, pause: false, gameOver: true);
+        pausePanel.SetActive(true);
+        Time.timeScale = 0f;
+        SetTintActive(true);
     }
 
     public void RequestResume()
@@ -66,8 +70,15 @@ public class UILevelManager : MonoBehaviour
 
         pausePanel.SetActive(false);
         Time.timeScale = 1f;
-        SetLabelsDimmed(false);
+        SetTintActive(false);
         OnResumeRequested?.Invoke();
+    }
+
+    public void ShowGameOver()
+    {
+        Time.timeScale = 1f;
+        SetPanels(labels: false, pause: false, gameOver: true);
+        SetTintActive(false);
     }
 
     public void RequestRetry()
@@ -79,8 +90,8 @@ public class UILevelManager : MonoBehaviour
     public void RequestMainMenu()
     {
         Time.timeScale = 1f;
-        SetLabelsDimmed(false);
         SetPanels(labels: false, pause: false, gameOver: false);
+        SetTintActive(false);
         OnMainMenuRequested?.Invoke();
 
         if (!string.IsNullOrWhiteSpace(mainMenuScene))
@@ -89,24 +100,20 @@ public class UILevelManager : MonoBehaviour
             Debug.LogWarning("[UILevelManager] mainMenuScene is not set.", this);
     }
 
-    void SetLabelsDimmed(bool dimmed)
-    {
-        if (labelsCanvasGroup == null && labelsPanel != null)
-            labelsCanvasGroup = labelsPanel.GetComponent<CanvasGroup>();
-
-        if (labelsCanvasGroup == null)
-            return;
-
-        labelsCanvasGroup.alpha = dimmed ? pausedHudAlpha : 1f;
-        labelsCanvasGroup.interactable = !dimmed;
-        labelsCanvasGroup.blocksRaycasts = !dimmed;
-    }
-
     void SetPanels(bool labels, bool pause, bool gameOver)
     {
         if (labelsPanel != null) labelsPanel.SetActive(labels);
         if (pausePanel != null) pausePanel.SetActive(pause);
         if (gameOverPanel != null) gameOverPanel.SetActive(gameOver);
+    }
+
+    void SetTintActive(bool active)
+    {
+        if (pauseTintOverlay == null)
+            return;
+
+        pauseTintOverlay.color = darkPauseTint;
+        pauseTintOverlay.gameObject.SetActive(active);
     }
 
     void OnDestroy()
