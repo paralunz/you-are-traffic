@@ -19,6 +19,9 @@ public class TrafficLight : MonoBehaviour
     Coroutine switchRoutine;
     readonly RaycastHit[] hitResults = new RaycastHit[16];
 
+    static bool IsPaused =>
+        GameStateManager.TryGetCurrentState(out GameState state) && state == GameState.Paused;
+
     void Awake()
     {
         cam = Camera.main;
@@ -50,6 +53,9 @@ public class TrafficLight : MonoBehaviour
 
     void Update()
     {
+        if (IsPaused)
+            return;
+
         if (cam == null)
         {
             cam = Camera.main;

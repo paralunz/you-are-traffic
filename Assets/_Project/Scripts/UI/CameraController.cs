@@ -23,29 +23,43 @@ public class CameraController : MonoBehaviour
     float targetZoom;
     Vector3 targetPosition;
 
+    bool IsPaused =>
+        GameStateManager.TryGetCurrentState(out GameState state) && state == GameState.Paused;
+
     void Awake()
     {
         cam = GetComponent<Camera>();
         cam.orthographic = true;
 
-        scrollAction = InputSystem.actions.FindAction("ScrollWheel");
-        clickAction = InputSystem.actions.FindAction("Click");
+        if (InputSystem.actions != null)
+        {
+            scrollAction = InputSystem.actions.FindAction("ScrollWheel");
+            clickAction = InputSystem.actions.FindAction("Click");
+        }
     }
 
     void OnEnable()
     {
-        scrollAction.performed += OnScroll;
-        clickAction.Enable();
+        if (scrollAction != null)
+            scrollAction.performed += OnScroll;
+
+        if (clickAction != null)
+            clickAction.Enable();
     }
 
     void OnDisable()
     {
-        scrollAction.performed -= OnScroll;
-        clickAction.Disable();
+        if (scrollAction != null)
+            scrollAction.performed -= OnScroll;
+
+        if (clickAction != null)
+            clickAction.Disable();
     }
 
     void OnScroll(InputAction.CallbackContext context)
     {
+        if (IsPaused) return;
+
         Vector2 rawScroll = context.ReadValue<Vector2>();
         if (Mathf.Abs(rawScroll.y) < 0.5f || Mathf.Abs(rawScroll.y) <= Mathf.Abs(rawScroll.x)) return;
 
@@ -71,7 +85,8 @@ public class CameraController : MonoBehaviour
 
     void DragCamera()
     {
-        if (!clickAction.IsPressed() || Pointer.current == null) return;
+        if (IsPaused) return;
+        if (clickAction == null || !clickAction.IsPressed() || Pointer.current == null) return;
 
         Vector2 delta = Pointer.current.delta.ReadValue();
         float direction = invertDrag ? -1f : 1f;

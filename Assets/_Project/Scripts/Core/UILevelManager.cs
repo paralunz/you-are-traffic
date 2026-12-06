@@ -24,6 +24,8 @@ public class UILevelManager : MonoBehaviour
     public bool IsPaused => pausePanel != null && pausePanel.activeSelf;
     public bool IsGameOver => gameOverPanel != null && gameOverPanel.activeSelf;
 
+    bool isSyncingState;
+
     void Awake()
     {
         if (pauseTintOverlay != null)
@@ -32,17 +34,72 @@ public class UILevelManager : MonoBehaviour
         ShowGameplay();
     }
 
+    void OnEnable()
+    {
+        if (GameStateManager.Instance != null)
+        {
+            GameStateManager.Instance.OnStateChanged += HandleGameStateChanged;
+            ApplyStateUI(GameStateManager.Instance.CurrentState);
+        }
+    }
+
+    void OnDisable()
+    {
+        if (GameStateManager.Instance != null)
+            GameStateManager.Instance.OnStateChanged -= HandleGameStateChanged;
+    }
+
+    void HandleGameStateChanged(GameState newState)
+    {
+        if (isSyncingState)
+            return;
+
+        ApplyStateUI(newState);
+    }
+
+    void ApplyStateUI(GameState state)
+    {
+        switch (state)
+        {
+            case GameState.Playing:
+                SetPanels(labels: true, pause: false, gameOver: false);
+                SetTintActive(false);
+                break;
+
+            case GameState.Paused:
+                SetPanels(labels: true, pause: true, gameOver: false);
+                SetTintActive(true);
+                break;
+
+            case GameState.GameOver:
+                SetPanels(labels: false, pause: false, gameOver: true);
+                SetTintActive(false);
+                break;
+        }
+    }
+
     public void ShowGameplay()
     {
-        Time.timeScale = 1f;
-        SetPanels(labels: true, pause: false, gameOver: false);
-        SetTintActive(false);
+        isSyncingState = true;
+        GameStateManager.TryStartPlaying();
+        isSyncingState = false;
+
+        ApplyStateUI(GameState.Playing);
     }
 
     public void TogglePause()
     {
-        if (pausePanel == null || IsGameOver)
+        if (IsGameOver)
             return;
+
+        if (GameStateManager.TryGetCurrentState(out GameState current))
+        {
+            if (current == GameState.Playing)
+                OpenPause();
+            else if (current == GameState.Paused)
+                RequestResume();
+            return;
+        }
 
         if (IsPaused)
             RequestResume();
@@ -58,9 +115,11 @@ public class UILevelManager : MonoBehaviour
         if (labelsPanel != null && !labelsPanel.activeSelf)
             return;
 
-        pausePanel.SetActive(true);
-        Time.timeScale = 0f;
-        SetTintActive(true);
+        isSyncingState = true;
+        GameStateManager.TryPauseGame();
+        isSyncingState = false;
+
+        ApplyStateUI(GameState.Paused);
     }
 
     public void RequestResume()
@@ -68,17 +127,21 @@ public class UILevelManager : MonoBehaviour
         if (!IsPaused)
             return;
 
-        pausePanel.SetActive(false);
-        Time.timeScale = 1f;
-        SetTintActive(false);
+        isSyncingState = true;
+        GameStateManager.TryResumeGame();
+        isSyncingState = false;
+
+        ApplyStateUI(GameState.Playing);
         OnResumeRequested?.Invoke();
     }
 
     public void ShowGameOver()
     {
-        Time.timeScale = 1f;
-        SetPanels(labels: false, pause: false, gameOver: true);
-        SetTintActive(false);
+        isSyncingState = true;
+        GameStateManager.TryTriggerGameOver();
+        isSyncingState = false;
+
+        ApplyStateUI(GameState.GameOver);
     }
 
     public void RequestRetry()
@@ -89,7 +152,10 @@ public class UILevelManager : MonoBehaviour
 
     public void RequestMainMenu()
     {
-        Time.timeScale = 1f;
+        isSyncingState = true;
+        GameStateManager.TryStartPlaying();
+        isSyncingState = false;
+
         SetPanels(labels: false, pause: false, gameOver: false);
         SetTintActive(false);
         OnMainMenuRequested?.Invoke();
@@ -114,10 +180,5 @@ public class UILevelManager : MonoBehaviour
 
         pauseTintOverlay.color = darkPauseTint;
         pauseTintOverlay.gameObject.SetActive(active);
-    }
-
-    void OnDestroy()
-    {
-        Time.timeScale = 1f;
     }
 }

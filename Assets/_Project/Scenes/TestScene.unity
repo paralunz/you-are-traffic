@@ -967,6 +967,17 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 69c3bb730629ee4d788c8259bff4fe71, type: 3}
   m_Name: 
   m_EditorClassIdentifier: '::'
+--- !u!114 &1141212703 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 8242471614804929870, guid: a030d8d2b32f7933ab1bd8aed5651d9b, type: 3}
+  m_PrefabInstance: {fileID: 1900613225}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
 --- !u!114 &1270872620 stripped
 MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 4557046805659030465, guid: 4888ecf884ff0923e887d47d2f467300, type: 3}
@@ -1341,6 +1352,10 @@ PrefabInstance:
       propertyPath: cameraController
       value: 
       objectReference: {fileID: 330585548}
+    - target: {fileID: 7440959077741538013, guid: a030d8d2b32f7933ab1bd8aed5651d9b, type: 3}
+      propertyPath: pauseTintOverlay
+      value: 
+      objectReference: {fileID: 1141212703}
     - target: {fileID: 8990984382573747916, guid: a030d8d2b32f7933ab1bd8aed5651d9b, type: 3}
       propertyPath: m_Pivot.x
       value: 0
