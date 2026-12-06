@@ -8,6 +8,12 @@ public class ScoreManager : MonoBehaviour
     public int Score { get; private set; }
     public event Action<int> OnScoreChanged;
 
+    [Header("Score Tick")]
+    [SerializeField] int tickScore = 75;
+    [SerializeField, Min(0.01f)] float tickInterval = 1f;
+
+    float tickTimer;
+
     void Awake()
     {
         if (Instance != null && Instance != this)
@@ -42,46 +48,40 @@ public class ScoreManager : MonoBehaviour
         ResetScore();
     }
 
-    static bool TryGetInstance(out ScoreManager manager, bool warnIfMissing = true)
+    void Update()
     {
-        manager = Instance;
-        if (manager != null)
-            return true;
-        if (warnIfMissing)
-            Debug.LogWarning("[ScoreManager] No active ScoreManager instance found in the scene.");
-        return false;
+        if (tickScore == 0)
+            return;
+
+        tickTimer += Time.deltaTime;
+        while (tickTimer >= tickInterval)
+        {
+            tickTimer -= tickInterval;
+            AddScore(tickScore);
+        }
     }
 
     public static void TryAddScore(int points)
     {
-        if (TryGetInstance(out ScoreManager manager))
-            manager.AddScore(points);
+        if (Instance != null)
+        {
+            Instance.AddScore(points);
+        }
+        else
+        {
+            Debug.LogWarning("[ScoreManager] No active ScoreManager instance found in the scene.");
+        }
     }
 
     public static void TryResetScore()
     {
-        if (TryGetInstance(out ScoreManager manager))
-            manager.ResetScore();
-    }
-
-    public static void SubscribeScoreChanged(Action<int> listener, bool invokeImmediately = false)
-    {
-        if (TryGetInstance(out ScoreManager manager))
+        if (Instance != null)
         {
-            manager.OnScoreChanged += listener;
-
-            if (invokeImmediately)
-            {
-                listener?.Invoke(manager.Score);
-            }
+            Instance.ResetScore();
         }
-    }
-
-    public static void UnsubscribeScoreChanged(Action<int> listener)
-    {
-        if (TryGetInstance(out ScoreManager manager, false))
+        else
         {
-            manager.OnScoreChanged -= listener;
+            Debug.LogWarning("[ScoreManager] No active ScoreManager instance found in the scene.");
         }
     }
 
@@ -99,6 +99,7 @@ public class ScoreManager : MonoBehaviour
     public void ResetScore()
     {
         Score = 0;
+        tickTimer = 0f;
         OnScoreChanged?.Invoke(Score);
     }
 }
