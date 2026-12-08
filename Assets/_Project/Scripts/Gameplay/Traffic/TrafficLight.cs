@@ -1,5 +1,6 @@
 using System.Collections;
 using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
 
 public class TrafficLight : MonoBehaviour
@@ -17,11 +18,26 @@ public class TrafficLight : MonoBehaviour
     Camera cam;
     TrafficState currentState = TrafficState.Go;
     Coroutine switchRoutine;
+    WaitForSeconds switchWait;
+    float cachedSwitchDelay = -1f;
     readonly RaycastHit[] hitResults = new RaycastHit[16];
+
+    static bool IsInputBlocked =>
+        GameStateManager.Instance != null && GameStateManager.Instance.CurrentState != GameState.Playing;
 
     void Awake()
     {
         cam = Camera.main;
+        CacheSwitchWait();
+    }
+
+    void CacheSwitchWait()
+    {
+        if (switchWait == null || !Mathf.Approximately(cachedSwitchDelay, switchDelay))
+        {
+            cachedSwitchDelay = switchDelay;
+            switchWait = new WaitForSeconds(switchDelay);
+        }
     }
 
     void Start()
@@ -50,6 +66,12 @@ public class TrafficLight : MonoBehaviour
 
     void Update()
     {
+        if (IsInputBlocked)
+            return;
+
+        if (EventSystem.current != null && EventSystem.current.IsPointerOverGameObject())
+            return;
+
         if (cam == null)
         {
             cam = Camera.main;
@@ -57,7 +79,7 @@ public class TrafficLight : MonoBehaviour
         }
 
         Mouse mouse = Mouse.current;
-        if (mouse == null || !mouse.leftButton.wasPressedThisFrame)
+        if (mouse == null || !mouse.leftButton.wasReleasedThisFrame)
             return;
 
         Ray ray = cam.ScreenPointToRay(mouse.position.ReadValue());
@@ -104,7 +126,8 @@ public class TrafficLight : MonoBehaviour
             managedLane.SetLanesClosed(true);
         UpdateIndicatorMaterial();
 
-        yield return new WaitForSeconds(switchDelay);
+        CacheSwitchWait();
+        yield return switchWait;
 
         if (startState == TrafficState.Go)
             currentState = TrafficState.Stop;
@@ -121,6 +144,9 @@ public class TrafficLight : MonoBehaviour
 
     void UpdateIndicatorMaterial()
     {
+        if (indicatorRenderer == null)
+            return;
+
         indicatorRenderer.sharedMaterial = currentState switch
         {
             TrafficState.Stop => redIndicator,

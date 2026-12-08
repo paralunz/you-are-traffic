@@ -1,15 +1,21 @@
 using UnityEngine;
+using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
 public class SimpleUIFlow : MonoBehaviour
 {
+    [Header("Panels")]
     public GameObject mainMenuPanel;
     public GameObject selectLevelPanel;
     public GameObject labelsPanel;
     public GameObject pausePanel;
     public GameObject gameOverPanel;
 
-    [Header("HUD Reference")]
+    [Header("Level Loading")]
+    public bool loadSceneOnStart = true;
+    public string[] levelScenes = { "Level1", "Level2", "Level3" };
+
+    [Header("HUD Reference (Optional Sandbox Preview)")]
     public HudDisplayController hudController;
 
     [Header("Level Selection")]
@@ -27,6 +33,14 @@ public class SimpleUIFlow : MonoBehaviour
 
     private void Start()
     {
+        Time.timeScale = 1f;
+
+        if (GameStateManager.Instance != null)
+            GameStateManager.Instance.StartPlaying();
+
+        if (ScoreManager.Instance != null)
+            ScoreManager.Instance.SetScoringActive(false);
+
         if (hudController == null)
             hudController = GetComponent<HudDisplayController>();
 
@@ -51,8 +65,15 @@ public class SimpleUIFlow : MonoBehaviour
 
     public void SelectLevel(int level)
     {
-        selectedLevel = Mathf.Clamp(level, 1, 3);
+        int maxLevel = levelScenes != null && levelScenes.Length > 0 ? levelScenes.Length : 3;
+        selectedLevel = Mathf.Clamp(level, 1, maxLevel);
         UpdateLevelButtonHighlights();
+    }
+
+    public void StartFirstLevel()
+    {
+        SelectLevel(1);
+        StartGame();
     }
 
     public void StartSelectedLevel()
@@ -63,6 +84,13 @@ public class SimpleUIFlow : MonoBehaviour
     public void StartGame()
     {
         Time.timeScale = 1f;
+
+        if (GameStateManager.Instance != null)
+            GameStateManager.Instance.StartPlaying();
+
+        if (loadSceneOnStart && TryLoadSelectedLevelScene())
+            return;
+
         SetLabelsDimmed(false);
         if (hudController != null)
             hudController.ResetSession(selectedLevel);
@@ -100,6 +128,26 @@ public class SimpleUIFlow : MonoBehaviour
 #else
         Application.Quit();
 #endif
+    }
+
+    private bool TryLoadSelectedLevelScene()
+    {
+        if (levelScenes == null || levelScenes.Length == 0)
+            return false;
+
+        int index = Mathf.Clamp(selectedLevel - 1, 0, levelScenes.Length - 1);
+        string sceneName = levelScenes[index];
+        if (string.IsNullOrWhiteSpace(sceneName))
+            return false;
+
+        if (!Application.CanStreamedLevelBeLoaded(sceneName))
+        {
+            Debug.LogWarning($"[SimpleUIFlow] Scene '{sceneName}' is not in Build Settings.", this);
+            return false;
+        }
+
+        SceneManager.LoadScene(sceneName);
+        return true;
     }
 
     private void UpdateLevelButtonHighlights()

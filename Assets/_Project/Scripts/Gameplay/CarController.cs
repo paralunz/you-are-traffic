@@ -41,7 +41,6 @@ public class CarController : MonoBehaviour
     float stoppedTime;
     bool isAngry;
 
-
     public void SetRoute(LaneSegment startLane, LaneSegment endLane, int startLaneIndex, int endLaneIndex)
     {
         this.startLane = startLane;
@@ -70,7 +69,7 @@ public class CarController : MonoBehaviour
 
     void FixedUpdate()
     {
-        if (currentIndex >= lanePath.Count)
+        if (lanePath == null || currentIndex >= lanePath.Count)
         {
             enabled = false;
             return;
@@ -90,7 +89,7 @@ public class CarController : MonoBehaviour
         if (other == this || hasCrashed || other.hasCrashed) return;
 
         hasCrashed = other.hasCrashed = true; // handle each crash once
-        Debug.Log($"Collision between {name} and {other.name}");
+        ScoreManager.TryRecordCarCollision();
 
         Destroy(gameObject);
         Destroy(other.gameObject);
@@ -104,7 +103,7 @@ public class CarController : MonoBehaviour
         if (stoppedTime < angerTime) return;
 
         isAngry = true;
-        Debug.Log($"{name} is angry!", this);
+        ScoreManager.TryRecordUnhappyNonCrash();
         ReleaseIntersections(); // leave the queue so it doesn't hold others up
     }
 
@@ -141,6 +140,7 @@ public class CarController : MonoBehaviour
 
         currentIndex = 0;
         currentSpeed = initialSpeed;
+        hasCrashed = false;
         stoppedTime = 0f;
         isAngry = false;
         laneProgress = 0f;

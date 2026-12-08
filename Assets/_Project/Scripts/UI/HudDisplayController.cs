@@ -19,8 +19,6 @@ public class HudDisplayController : MonoBehaviour
     [Header("Happiness")]
     public TMP_Text laneHappinessText;
     public Slider laneHappinessSlider;
-    public TMP_Text pedestrianHappinessText;
-    public Slider pedestrianHappinessSlider;
 
     [Header("Game Over")]
     public GameObject gameOverPanel;
@@ -28,7 +26,6 @@ public class HudDisplayController : MonoBehaviour
 
     [Header("Preview Values (Test in Play Mode)")]
     [Range(0, 100)] public float Happiness = 100f;
-    [Range(0, 100)] public float Crosswalk = 100f;
     public int previewScore = 0;
     public int previewLevel = 1;
     public float previewTimerSeconds = 60f;
@@ -43,7 +40,11 @@ public class HudDisplayController : MonoBehaviour
     private static readonly Color BarCritical = new Color(0.95f, 0.24f, 0.31f, 1.00f);
 
     private Image laneFillImage;
-    private Image pedestrianFillImage;
+    private int lastScore = int.MinValue;
+    private int lastLevel = int.MinValue;
+    private int lastTimerSeconds = int.MinValue;
+    private int lastLaneHappiness = int.MinValue;
+    private string lastLightState;
 
     private void Awake()
     {
@@ -54,61 +55,68 @@ public class HudDisplayController : MonoBehaviour
     {
         if (laneFillImage == null && laneHappinessSlider != null && laneHappinessSlider.fillRect != null)
             laneFillImage = laneHappinessSlider.fillRect.GetComponent<Image>();
-        if (pedestrianFillImage == null && pedestrianHappinessSlider != null && pedestrianHappinessSlider.fillRect != null)
-            pedestrianFillImage = pedestrianHappinessSlider.fillRect.GetComponent<Image>();
     }
 
     private void Update()
     {
-        UpdateScore(previewScore);
-        UpdateLevel(previewLevel);
-        UpdateTimer(previewTimerSeconds);
-        UpdateLaneHappiness(Happiness);
-        UpdatePedestrianHappiness(Crosswalk);
-        SetLightState(previewLightState, Color.white);
+        if (previewScore != lastScore)
+            UpdateScore(previewScore);
+
+        if (previewLevel != lastLevel)
+            UpdateLevel(previewLevel);
+
+        int wholeSeconds = Mathf.Max(0, Mathf.CeilToInt(previewTimerSeconds));
+        if (wholeSeconds != lastTimerSeconds)
+            UpdateTimer(previewTimerSeconds);
+
+        int roundedLane = Mathf.RoundToInt(Mathf.Clamp(Happiness, 0f, 100f));
+        if (roundedLane != lastLaneHappiness)
+            UpdateLaneHappiness(Happiness);
+
+        if (!string.Equals(previewLightState, lastLightState, System.StringComparison.Ordinal))
+            SetLightState(previewLightState, Color.white);
     }
 
     public void UpdateScore(int score)
     {
+        lastScore = score;
         if (scoreText != null)
-            scoreText.text = $"Score\n{score}";
+            scoreText.SetText("Score\n{0}", (float)score);
     }
 
     public void UpdateLevel(int level)
     {
+        lastLevel = level;
         if (levelText != null)
-            levelText.text = $"Level\n{level}";
+            levelText.SetText("Level\n{0}", (float)level);
     }
 
     public void UpdateTimer(float seconds)
     {
         int wholeSeconds = Mathf.Max(0, Mathf.CeilToInt(seconds));
+        lastTimerSeconds = wholeSeconds;
         int mins = wholeSeconds / 60;
         int secs = wholeSeconds % 60;
         if (timerText != null)
-            timerText.text = $"Time Left\n{mins}:{secs:00}";
+        {
+            if (secs < 10)
+                timerText.SetText("Time Left\n{0}:0{1}", (float)mins, (float)secs);
+            else
+                timerText.SetText("Time Left\n{0}:{1}", (float)mins, (float)secs);
+        }
     }
 
     public void UpdateLaneHappiness(float happiness)
     {
         CacheSliderFillImages();
         float clamped = Mathf.Clamp(happiness, 0f, 100f);
+        int rounded = Mathf.RoundToInt(clamped);
+        lastLaneHappiness = rounded;
         if (laneHappinessText != null)
-            laneHappinessText.text = $"Happiness: {Mathf.RoundToInt(clamped)}%";
+            laneHappinessText.SetText("Happiness: {0}%", (float)rounded);
         if (laneHappinessSlider != null)
             laneHappinessSlider.value = clamped / 100f;
         ApplyBarColor(laneFillImage, clamped);
-    }
-
-    public void UpdatePedestrianHappiness(float happiness)
-    {
-        CacheSliderFillImages();
-        float clamped = Mathf.Clamp(happiness, 0f, 100f);
-        if (pedestrianHappinessText != null)
-            pedestrianHappinessText.text = $"Crosswalk: {Mathf.RoundToInt(clamped)}%";
-        if (pedestrianHappinessSlider != null)
-            pedestrianHappinessSlider.value = clamped / 100f;
-        ApplyBarColor(pedestrianFillImage, clamped);
     }
 
     private static void ApplyBarColor(Image fillImage, float happiness)
@@ -126,6 +134,7 @@ public class HudDisplayController : MonoBehaviour
 
     public void SetLightState(string stateLabel, Color badgeColor)
     {
+        lastLightState = stateLabel;
         string normalized = (stateLabel ?? string.Empty).Trim().ToUpperInvariant();
 
         bool isRed = normalized == "RED" || normalized == "ALL RED" || normalized == "STOP";
@@ -187,11 +196,9 @@ public class HudDisplayController : MonoBehaviour
         previewScore = 0;
         previewTimerSeconds = 300f;
         Happiness = 100f;
-        Crosswalk = 100f;
         UpdateLevel(previewLevel);
         UpdateScore(previewScore);
         UpdateTimer(previewTimerSeconds);
         UpdateLaneHappiness(Happiness);
-        UpdatePedestrianHappiness(Crosswalk);
     }
 }

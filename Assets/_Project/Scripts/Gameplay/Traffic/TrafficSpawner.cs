@@ -53,6 +53,9 @@ public class TrafficSpawner : MonoBehaviour
     IEnumerator SpawnLoop()
     {
         var retryWait = new WaitForSeconds(0.25f);
+        var spawnWait = new WaitForSeconds(spawnInterval);
+        float cachedInterval = spawnInterval;
+
         while (true)
         {
             bool spawned = false;
@@ -66,9 +69,19 @@ public class TrafficSpawner : MonoBehaviour
             }
 
             if (spawned)
-                yield return new WaitForSeconds(spawnInterval);
+            {
+                if (!Mathf.Approximately(cachedInterval, spawnInterval))
+                {
+                    cachedInterval = spawnInterval;
+                    spawnWait = new WaitForSeconds(spawnInterval);
+                }
+
+                yield return spawnWait;
+            }
             else
+            {
                 yield return retryWait;
+            }
         }
     }
 
