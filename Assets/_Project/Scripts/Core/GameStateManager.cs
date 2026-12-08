@@ -19,6 +19,7 @@ public class GameStateManager : MonoBehaviour
     {
         if (Instance != null && Instance != this)
         {
+            enabled = false;
             Destroy(gameObject);
             return;
         }

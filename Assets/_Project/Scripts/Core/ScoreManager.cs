@@ -9,15 +9,27 @@ public class ScoreManager : MonoBehaviour
     public event Action<int> OnScoreChanged;
 
     [Header("Score Tick")]
-    [SerializeField] int tickScore = 75;
-    [SerializeField, Min(0.01f)] float tickInterval = 1f;
+    [SerializeField] int tickScore = 50;
+    [SerializeField, Min(0.01f)] float tickInterval = 5f;
+
+    [Header("Penalties")]
+    [SerializeField, Min(0)] int collisionPenalty = 100;
+    [SerializeField, Min(0)] int unhappyNonCrashPenalty = 25;
+
+    public int TickScore => tickScore;
+    public float TickInterval => tickInterval;
+    public int CollisionPenalty => collisionPenalty;
+    public int UnhappyNonCrashPenalty => unhappyNonCrashPenalty;
+    public bool IsScoringActive => isScoringActive;
 
     float tickTimer;
+    bool isScoringActive = true;
 
     void Awake()
     {
         if (Instance != null && Instance != this)
         {
+            enabled = false;
             Destroy(gameObject);
             return;
         }
@@ -27,6 +39,9 @@ public class ScoreManager : MonoBehaviour
 
     void OnEnable()
     {
+        if (Instance != this)
+            return;
+
         SceneManager.sceneLoaded += OnSceneLoaded;
     }
 
@@ -45,12 +60,16 @@ public class ScoreManager : MonoBehaviour
 
     void OnSceneLoaded(Scene scene, LoadSceneMode mode)
     {
+        isScoringActive = true;
         ResetScore();
     }
 
     void Update()
     {
-        if (tickScore == 0)
+        if (!isScoringActive || tickScore == 0)
+            return;
+
+        if (GameStateManager.Instance != null && GameStateManager.Instance.CurrentState != GameState.Playing)
             return;
 
         tickTimer += Time.deltaTime;
@@ -61,28 +80,57 @@ public class ScoreManager : MonoBehaviour
         }
     }
 
+    static bool TryGetInstance(out ScoreManager manager)
+    {
+        manager = Instance;
+        if (manager != null)
+            return true;
+
+        Debug.LogWarning("[ScoreManager] No active ScoreManager instance found in the scene.");
+        return false;
+    }
+
     public static void TryAddScore(int points)
     {
-        if (Instance != null)
-        {
-            Instance.AddScore(points);
-        }
-        else
-        {
-            Debug.LogWarning("[ScoreManager] No active ScoreManager instance found in the scene.");
-        }
+        if (TryGetInstance(out ScoreManager manager))
+            manager.AddScore(points);
     }
 
     public static void TryResetScore()
     {
-        if (Instance != null)
+        if (TryGetInstance(out ScoreManager manager))
+            manager.ResetScore();
+    }
+
+    public static void TryRecordCarCollision()
+    {
+        if (TryGetInstance(out ScoreManager manager))
+            manager.RecordCarCollision();
+    }
+
+    public static void TryRecordUnhappyNonCrash()
+    {
+        if (TryGetInstance(out ScoreManager manager))
+            manager.RecordUnhappyNonCrash();
+    }
+
+    public static bool TryGetScore(out int score)
+    {
+        if (TryGetInstance(out ScoreManager manager))
         {
-            Instance.ResetScore();
+            score = manager.Score;
+            return true;
         }
-        else
-        {
-            Debug.LogWarning("[ScoreManager] No active ScoreManager instance found in the scene.");
-        }
+
+        score = 0;
+        return false;
+    }
+
+    public void SetScoringActive(bool active)
+    {
+        isScoringActive = active;
+        if (!active)
+            tickTimer = 0f;
     }
 
     public void AddScore(int points)
@@ -94,6 +142,18 @@ public class ScoreManager : MonoBehaviour
 
         Score += points;
         OnScoreChanged?.Invoke(Score);
+    }
+
+    public void RecordCarCollision()
+    {
+        if (collisionPenalty > 0)
+            AddScore(-collisionPenalty);
+    }
+
+    public void RecordUnhappyNonCrash()
+    {
+        if (unhappyNonCrashPenalty > 0)
+            AddScore(-unhappyNonCrashPenalty);
     }
 
     public void ResetScore()
