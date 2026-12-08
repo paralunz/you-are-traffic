@@ -79,7 +79,7 @@ public class TrafficLight : MonoBehaviour
         }
 
         Mouse mouse = Mouse.current;
-        if (mouse == null || !mouse.leftButton.wasPressedThisFrame)
+        if (mouse == null || !mouse.leftButton.wasReleasedThisFrame)
             return;
 
         Ray ray = cam.ScreenPointToRay(mouse.position.ReadValue());
