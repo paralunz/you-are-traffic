@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
 
 [RequireComponent(typeof(Camera))]
@@ -22,9 +23,14 @@ public class CameraController : MonoBehaviour
 
     float targetZoom;
     Vector3 targetPosition;
+    bool isDragging;
+    float pendingScrollSteps;
 
-    bool IsPaused =>
-        GameStateManager.TryGetCurrentState(out GameState state) && state == GameState.Paused;
+    static bool IsInputBlocked =>
+        GameStateManager.Instance != null && GameStateManager.Instance.CurrentState != GameState.Playing;
+
+    static bool IsPointerOverUI() =>
+        EventSystem.current != null && EventSystem.current.IsPointerOverGameObject();
 
     void Awake()
     {
@@ -58,13 +64,12 @@ public class CameraController : MonoBehaviour
 
     void OnScroll(InputAction.CallbackContext context)
     {
-        if (IsPaused) return;
+        if (IsInputBlocked) return;
 
         Vector2 rawScroll = context.ReadValue<Vector2>();
         if (Mathf.Abs(rawScroll.y) < 0.5f || Mathf.Abs(rawScroll.y) <= Mathf.Abs(rawScroll.x)) return;
 
-        float step = Mathf.Sign(rawScroll.y);
-        targetZoom = Mathf.Clamp(targetZoom - (step * zoomStep), zoomMin, zoomMax);
+        pendingScrollSteps += Mathf.Sign(rawScroll.y);
     }
 
     void Start()
@@ -83,10 +88,26 @@ public class CameraController : MonoBehaviour
             );
     }
 
-    void DragCamera()
+    void DragCamera(bool pointerOverUI)
     {
-        if (IsPaused) return;
-        if (clickAction == null || !clickAction.IsPressed() || Pointer.current == null) return;
+        if (IsInputBlocked || clickAction == null || Pointer.current == null)
+        {
+            isDragging = false;
+            return;
+        }
+
+        if (!clickAction.IsPressed())
+        {
+            isDragging = false;
+            return;
+        }
+
+        if (!isDragging)
+        {
+            if (pointerOverUI)
+                return;
+            isDragging = true;
+        }
 
         Vector2 delta = Pointer.current.delta.ReadValue();
         float direction = invertDrag ? -1f : 1f;
@@ -104,7 +125,24 @@ public class CameraController : MonoBehaviour
 
     void Update()
     {
+        if (IsInputBlocked)
+        {
+            isDragging = false;
+            pendingScrollSteps = 0f;
+            return;
+        }
+
+        bool pointerOverUI = IsPointerOverUI();
+
+        if (pendingScrollSteps != 0f)
+        {
+            if (!pointerOverUI)
+                targetZoom = Mathf.Clamp(targetZoom - (pendingScrollSteps * zoomStep), zoomMin, zoomMax);
+
+            pendingScrollSteps = 0f;
+        }
+
         AnimateZoom();
-        DragCamera();
+        DragCamera(pointerOverUI);
     }
 }
