@@ -627,12 +627,9 @@ MonoBehaviour:
   greenLampImage: {fileID: 0}
   laneHappinessText: {fileID: 0}
   laneHappinessSlider: {fileID: 0}
-  pedestrianHappinessText: {fileID: 0}
-  pedestrianHappinessSlider: {fileID: 0}
   gameOverPanel: {fileID: 41836767}
   gameOverReasonText: {fileID: 0}
   Happiness: 100
-  Crosswalk: 49.7
   previewScore: 0
   previewLevel: 1
   previewTimerSeconds: 60

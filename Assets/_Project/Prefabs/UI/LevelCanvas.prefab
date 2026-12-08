@@ -126,12 +126,19 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: f42a5db6518734d20b6815d3ea5d87f9, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: '::'
+  m_EditorClassIdentifier: Assembly-CSharp::UILevelManager
+  levelLabel: 1
+  levelDurationSeconds: 120
   labelsPanel: {fileID: 7560711041706233495}
   pausePanel: {fileID: 5151437014694220724}
   gameOverPanel: {fileID: 7796709078112304745}
-  labelsCanvasGroup: {fileID: 5916058924360308252}
-  pausedHudAlpha: 0.35
+  levelText: {fileID: 6527768775670090785}
+  timeLeftText: {fileID: 4803917151914671913}
+  scoreText: {fileID: 3658900523159855078}
+  gameOverScoreText: {fileID: 5921847361049283741}
+  pauseTintOverlay: {fileID: 8242471614804929870}
+  darkPauseTint: {r: 0.06666667, g: 0.09411765, b: 0.14117648, a: 0.72}
+  mainMenuScene: MainMenu
 --- !u!1001 &782043953695854061
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -267,6 +274,17 @@ GameObject:
   m_CorrespondingSourceObject: {fileID: 7415486075973071748, guid: f54304a5e123e794fb52d7087f1df9f0, type: 3}
   m_PrefabInstance: {fileID: 782043953695854061}
   m_PrefabAsset: {fileID: 0}
+--- !u!114 &5921847361049283741 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 3000000000000000054, guid: f54304a5e123e794fb52d7087f1df9f0, type: 3}
+  m_PrefabInstance: {fileID: 782043953695854061}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f4688fdb7df04437aeb418b961361dc5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.TextMeshPro::TMPro.TextMeshProUGUI
 --- !u!1001 &1691525783873558045
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -275,34 +293,6 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 8990984382573747916}
     m_Modifications:
-    - target: {fileID: 474111062647014992, guid: 8ce0d334593e676469e1eedda3314beb, type: 3}
-      propertyPath: m_fontColor32.rgba
-      value: 4281475256
-      objectReference: {fileID: 0}
-    - target: {fileID: 794826504403821501, guid: 8ce0d334593e676469e1eedda3314beb, type: 3}
-      propertyPath: m_AnchorMax.x
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 794826504403821501, guid: 8ce0d334593e676469e1eedda3314beb, type: 3}
-      propertyPath: m_AnchorMax.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 805282458881123132, guid: 8ce0d334593e676469e1eedda3314beb, type: 3}
-      propertyPath: m_fontColor32.rgba
-      value: 4282068261
-      objectReference: {fileID: 0}
-    - target: {fileID: 3626946822796181197, guid: 8ce0d334593e676469e1eedda3314beb, type: 3}
-      propertyPath: m_fontColor32.rgba
-      value: 4281607454
-      objectReference: {fileID: 0}
-    - target: {fileID: 3767264757588224085, guid: 8ce0d334593e676469e1eedda3314beb, type: 3}
-      propertyPath: m_fontColor32.rgba
-      value: 4282068261
-      objectReference: {fileID: 0}
-    - target: {fileID: 4335109390985386767, guid: 8ce0d334593e676469e1eedda3314beb, type: 3}
-      propertyPath: m_fontColor32.rgba
-      value: 4281475256
-      objectReference: {fileID: 0}
     - target: {fileID: 5000000000000000061, guid: 8ce0d334593e676469e1eedda3314beb, type: 3}
       propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[0].m_Target
       value: 
@@ -314,26 +304,6 @@ PrefabInstance:
     - target: {fileID: 5000000000000000061, guid: 8ce0d334593e676469e1eedda3314beb, type: 3}
       propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[0].m_TargetAssemblyTypeName
       value: UILevelManager, Assembly-CSharp
-      objectReference: {fileID: 0}
-    - target: {fileID: 5281241925034167753, guid: 8ce0d334593e676469e1eedda3314beb, type: 3}
-      propertyPath: m_fontColor32.rgba
-      value: 4281607454
-      objectReference: {fileID: 0}
-    - target: {fileID: 5785583716163425098, guid: 8ce0d334593e676469e1eedda3314beb, type: 3}
-      propertyPath: m_fontSize
-      value: 24
-      objectReference: {fileID: 0}
-    - target: {fileID: 6155299753446364269, guid: 8ce0d334593e676469e1eedda3314beb, type: 3}
-      propertyPath: m_AnchorMax.x
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 6155299753446364269, guid: 8ce0d334593e676469e1eedda3314beb, type: 3}
-      propertyPath: m_AnchorMax.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 6184410475182500148, guid: 8ce0d334593e676469e1eedda3314beb, type: 3}
-      propertyPath: m_fontColor32.rgba
-      value: 4281607454
       objectReference: {fileID: 0}
     - target: {fileID: 7254494522628766430, guid: 8ce0d334593e676469e1eedda3314beb, type: 3}
       propertyPath: m_Pivot.x
@@ -415,10 +385,6 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
-    - target: {fileID: 7343667278442139923, guid: 8ce0d334593e676469e1eedda3314beb, type: 3}
-      propertyPath: m_fontColor32.rgba
-      value: 4281607454
-      objectReference: {fileID: 0}
     - target: {fileID: 9193125706080753802, guid: 8ce0d334593e676469e1eedda3314beb, type: 3}
       propertyPath: m_Name
       value: LabelsPanel
@@ -432,11 +398,39 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 8ce0d334593e676469e1eedda3314beb, type: 3}
---- !u!225 &5916058924360308252 stripped
-CanvasGroup:
-  m_CorrespondingSourceObject: {fileID: 5000000000000000001, guid: 8ce0d334593e676469e1eedda3314beb, type: 3}
+--- !u!114 &6527768775670090785 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 5615648576832100924, guid: 8ce0d334593e676469e1eedda3314beb, type: 3}
   m_PrefabInstance: {fileID: 1691525783873558045}
   m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f4688fdb7df04437aeb418b961361dc5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.TextMeshPro::TMPro.TextMeshProUGUI
+--- !u!114 &4803917151914671913 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 6184410475182500148, guid: 8ce0d334593e676469e1eedda3314beb, type: 3}
+  m_PrefabInstance: {fileID: 1691525783873558045}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f4688fdb7df04437aeb418b961361dc5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.TextMeshPro::TMPro.TextMeshProUGUI
+--- !u!114 &3658900523159855078 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 2719759791577467387, guid: 8ce0d334593e676469e1eedda3314beb, type: 3}
+  m_PrefabInstance: {fileID: 1691525783873558045}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f4688fdb7df04437aeb418b961361dc5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.TextMeshPro::TMPro.TextMeshProUGUI
 --- !u!1 &7560711041706233495 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 9193125706080753802, guid: 8ce0d334593e676469e1eedda3314beb, type: 3}
@@ -535,22 +529,6 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
-    - target: {fileID: 1143401005468441185, guid: f9ca13512957ac3439e41f48c21a3ae1, type: 3}
-      propertyPath: m_Color.a
-      value: 0.654902
-      objectReference: {fileID: 0}
-    - target: {fileID: 1143401005468441185, guid: f9ca13512957ac3439e41f48c21a3ae1, type: 3}
-      propertyPath: m_Color.b
-      value: 0.6392157
-      objectReference: {fileID: 0}
-    - target: {fileID: 1143401005468441185, guid: f9ca13512957ac3439e41f48c21a3ae1, type: 3}
-      propertyPath: m_Color.g
-      value: 0.78039217
-      objectReference: {fileID: 0}
-    - target: {fileID: 1143401005468441185, guid: f9ca13512957ac3439e41f48c21a3ae1, type: 3}
-      propertyPath: m_Color.r
-      value: 0.8509804
-      objectReference: {fileID: 0}
     - target: {fileID: 3055985967040558189, guid: f9ca13512957ac3439e41f48c21a3ae1, type: 3}
       propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[0].m_Target
       value: 
@@ -588,6 +566,17 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: f9ca13512957ac3439e41f48c21a3ae1, type: 3}
+--- !u!114 &8242471614804929870 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 1143401005468441185, guid: f9ca13512957ac3439e41f48c21a3ae1, type: 3}
+  m_PrefabInstance: {fileID: 9060408381872109359}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
 --- !u!1 &5151437014694220724 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 4233557100083586203, guid: f9ca13512957ac3439e41f48c21a3ae1, type: 3}

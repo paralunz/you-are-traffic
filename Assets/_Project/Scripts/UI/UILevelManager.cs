@@ -1,16 +1,18 @@
 using System;
 using TMPro;
 using UnityEngine;
+using UnityEngine.InputSystem;
 using UnityEngine.SceneManagement;
+using UnityEngine.Serialization;
 using UnityEngine.UI;
 
 public class UILevelManager : MonoBehaviour
 {
-    [Header("Placeholder Test - Level Info")]
-    [SerializeField] string testLevelValue = "1";
-    [SerializeField, Min(0f)] float testTimeLeftSeconds = 120f;
-    [SerializeField] int testScore = 0;
-    [SerializeField] bool syncTestScoreFromManager = true;
+    [Header("Level Info")]
+    [FormerlySerializedAs("testLevelValue")]
+    [SerializeField] string levelLabel = "1";
+    [FormerlySerializedAs("testTimeLeftSeconds")]
+    [SerializeField, Min(0f)] float levelDurationSeconds = 120f;
 
     [Header("Level Panels")]
     [SerializeField] GameObject labelsPanel;
@@ -27,7 +29,7 @@ public class UILevelManager : MonoBehaviour
 
     [Header("Pause Tint")]
     [SerializeField] Image pauseTintOverlay;
-    [SerializeField] Color darkPauseTint = new(0f, 0f, 0f, 0.6f);
+    [SerializeField] Color darkPauseTint = new(0.067f, 0.094f, 0.141f, 0.72f);
 
     [Header("Scene")]
     [SerializeField] string mainMenuScene = "MainMenu";
@@ -41,24 +43,36 @@ public class UILevelManager : MonoBehaviour
 
     GameStateManager gameStateManager;
     ScoreManager scoreManager;
+    float remainingSeconds;
+    int lastDisplayedSeconds = -1;
+    int lastDisplayedScore = int.MinValue;
+    int lastDisplayedGameOverScore = int.MinValue;
     bool isSyncingState;
     bool hasStarted;
 
     void Awake()
     {
+        remainingSeconds = Mathf.Max(0f, levelDurationSeconds);
+
         if (pauseTintOverlay != null)
             pauseTintOverlay.color = darkPauseTint;
 
-        RefreshPlaceholderTexts();
-        ShowGameplay();
+        SetLevelLabel(levelLabel);
+        SetTimeLeft(remainingSeconds, force: true);
+        SetScore(0, force: true);
+        ApplyStateUI(GameState.Playing);
     }
 
     void Start()
     {
         hasStarted = true;
         BindManagers();
-        SyncScoreFromManager();
-        RefreshPlaceholderTexts();
+
+        if (scoreManager != null)
+            scoreManager.SetScoringActive(true);
+
+        ShowGameplay();
+        SyncScoreFromManager(force: true);
     }
 
     void OnEnable()
@@ -67,8 +81,7 @@ public class UILevelManager : MonoBehaviour
             return;
 
         BindManagers();
-        SyncScoreFromManager();
-        RefreshPlaceholderTexts();
+        SyncScoreFromManager(force: true);
     }
 
     void OnDisable()
@@ -79,91 +92,98 @@ public class UILevelManager : MonoBehaviour
     void Update()
     {
         if (gameStateManager == null)
-            gameStateManager = GameStateManager.Instance;
+            TryBindGameStateManager();
 
         if (scoreManager == null)
-            scoreManager = ScoreManager.Instance;
+            TryBindScoreManager();
+
+        Keyboard keyboard = Keyboard.current;
+        if (keyboard != null && keyboard.escapeKey.wasPressedThisFrame && !IsGameOver)
+        {
+            TogglePause();
+            return;
+        }
 
         bool isPlaying = gameStateManager != null
             ? gameStateManager.CurrentState == GameState.Playing
             : !IsPaused && !IsGameOver;
 
-        if (isPlaying && testTimeLeftSeconds > 0f)
-        {
-            testTimeLeftSeconds = Mathf.Max(0f, testTimeLeftSeconds - Time.deltaTime);
-            if (testTimeLeftSeconds <= 0f)
-            {
-                RefreshPlaceholderTexts();
-                ShowGameOver();
-                return;
-            }
-        }
+        if (!isPlaying || remainingSeconds <= 0f)
+            return;
 
-        if (syncTestScoreFromManager && scoreManager != null)
-            testScore = scoreManager.Score;
+        remainingSeconds = Mathf.Max(0f, remainingSeconds - Time.deltaTime);
+        SetTimeLeft(remainingSeconds);
 
-        RefreshPlaceholderTexts();
+        if (remainingSeconds <= 0f)
+            ShowGameOver();
     }
 
     void BindManagers()
     {
-        if (gameStateManager == null)
-            gameStateManager = GameStateManager.Instance;
+        TryBindGameStateManager();
+        TryBindScoreManager();
+    }
 
-        if (scoreManager == null)
-            scoreManager = ScoreManager.Instance;
-
+    void TryBindGameStateManager()
+    {
         if (gameStateManager != null)
-        {
-            gameStateManager.OnStateChanged -= HandleGameStateChanged;
-            gameStateManager.OnStateChanged += HandleGameStateChanged;
-            ApplyStateUI(gameStateManager.CurrentState);
-        }
+            return;
 
-        if (syncTestScoreFromManager && scoreManager != null)
-        {
-            scoreManager.OnScoreChanged -= HandleScoreManagerChanged;
-            scoreManager.OnScoreChanged += HandleScoreManagerChanged;
-        }
+        gameStateManager = GameStateManager.Instance;
+        if (gameStateManager == null)
+            return;
+
+        gameStateManager.OnStateChanged -= HandleGameStateChanged;
+        gameStateManager.OnStateChanged += HandleGameStateChanged;
+    }
+
+    void TryBindScoreManager()
+    {
+        if (scoreManager != null)
+            return;
+
+        scoreManager = ScoreManager.Instance;
+        if (scoreManager == null)
+            return;
+
+        scoreManager.OnScoreChanged -= HandleScoreManagerChanged;
+        scoreManager.OnScoreChanged += HandleScoreManagerChanged;
+        SyncScoreFromManager(force: true);
     }
 
     void UnbindManagers()
     {
         if (gameStateManager != null)
+        {
             gameStateManager.OnStateChanged -= HandleGameStateChanged;
+            gameStateManager = null;
+        }
 
         if (scoreManager != null)
+        {
             scoreManager.OnScoreChanged -= HandleScoreManagerChanged;
+            scoreManager = null;
+        }
     }
 
-    void SyncScoreFromManager()
+    void SyncScoreFromManager(bool force = false)
     {
-        if (scoreManager == null)
-            scoreManager = ScoreManager.Instance;
+        int score = GetCurrentScore();
+        SetScore(score, force);
 
-        if (syncTestScoreFromManager && scoreManager != null)
-            testScore = scoreManager.Score;
+        if (IsGameOver)
+            SetGameOverScore(score, force);
     }
 
     void HandleScoreManagerChanged(int newScore)
     {
-        testScore = newScore;
-        SetScore(scoreManager != null ? scoreManager.Score : newScore);
+        SetScore(newScore);
+
+        if (IsGameOver)
+            SetGameOverScore(newScore);
     }
 
-    int GetCurrentScore()
-    {
-        return (syncTestScoreFromManager && scoreManager != null)
-            ? scoreManager.Score
-            : testScore;
-    }
-
-    public void RefreshPlaceholderTexts()
-    {
-        SetLevelLabel(testLevelValue);
-        SetTimeLeft(testTimeLeftSeconds);
-        SetScore(GetCurrentScore());
-    }
+    int GetCurrentScore() => scoreManager != null ? scoreManager.Score : 0;
 
     void HandleGameStateChanged(GameState newState)
     {
@@ -191,40 +211,42 @@ public class UILevelManager : MonoBehaviour
 
             case GameState.GameOver:
                 Time.timeScale = 0f;
-                SetGameOverScore(GetCurrentScore());
+                SetGameOverScore(GetCurrentScore(), force: true);
                 SetPanels(labels: false, pause: false, gameOver: true);
                 SetTintActive(false);
                 break;
         }
     }
 
-    public void SetLevelLabel(string levelValue)
+    public void SetLevelLabel(string value)
     {
+        levelLabel = value;
         if (levelText == null)
             return;
 
-        if (float.TryParse(levelValue, out float numericLevel))
-        {
-            levelText.SetText("Level\n{0}", numericLevel);
-        }
+        if (int.TryParse(value, out int numericLevel))
+            levelText.SetText("Level\n{0}", (float)numericLevel);
         else
-        {
-            levelText.text = $"Level\n{levelValue}";
-        }
+            levelText.text = $"Level\n{value}";
     }
 
     public void SetLevelLabel(int levelId)
     {
+        levelLabel = levelId.ToString();
         if (levelText != null)
             levelText.SetText("Level\n{0}", (float)levelId);
     }
 
-    public void SetTimeLeft(float seconds)
+    public void SetTimeLeft(float seconds, bool force = false)
     {
         if (timeLeftText == null)
             return;
 
         int wholeSeconds = Mathf.Max(0, Mathf.CeilToInt(seconds));
+        if (!force && wholeSeconds == lastDisplayedSeconds)
+            return;
+
+        lastDisplayedSeconds = wholeSeconds;
         int mins = wholeSeconds / 60;
         int secs = wholeSeconds % 60;
 
@@ -234,16 +256,28 @@ public class UILevelManager : MonoBehaviour
             timeLeftText.SetText("Time Left\n{0}:{1}", (float)mins, (float)secs);
     }
 
-    public void SetScore(int score)
+    public void SetScore(int score, bool force = false)
     {
-        if (scoreText != null)
-            scoreText.SetText("Score\n{0}", (float)score);
+        if (scoreText == null)
+            return;
+
+        if (!force && score == lastDisplayedScore)
+            return;
+
+        lastDisplayedScore = score;
+        scoreText.SetText("Score\n{0}", (float)score);
     }
 
-    public void SetGameOverScore(int score)
+    public void SetGameOverScore(int score, bool force = false)
     {
-        if (gameOverScoreText != null)
-            gameOverScoreText.SetText("Score\n{0}", (float)score);
+        if (gameOverScoreText == null)
+            return;
+
+        if (!force && score == lastDisplayedGameOverScore)
+            return;
+
+        lastDisplayedGameOverScore = score;
+        gameOverScoreText.SetText("Final Score\n{0}", (float)score);
     }
 
     public void ShowGameplay()
@@ -265,7 +299,7 @@ public class UILevelManager : MonoBehaviour
 
         GameState current = gameStateManager != null
             ? gameStateManager.CurrentState
-            : (GameStateManager.TryGetCurrentState(out GameState fetched) ? fetched : GameState.Playing);
+            : (IsPaused ? GameState.Paused : GameState.Playing);
 
         if (current == GameState.Playing)
             OpenPause();
@@ -321,8 +355,27 @@ public class UILevelManager : MonoBehaviour
 
     public void RequestRetry()
     {
-        ShowGameplay();
+        Time.timeScale = 1f;
+
+        isSyncingState = true;
+        if (gameStateManager != null)
+            gameStateManager.StartPlaying();
+        else
+            GameStateManager.TryStartPlaying();
+        isSyncingState = false;
+
+        if (scoreManager != null)
+            scoreManager.ResetScore();
+        else
+            ScoreManager.TryResetScore();
+
         OnRetryRequested?.Invoke();
+
+        Scene activeScene = SceneManager.GetActiveScene();
+        if (activeScene.buildIndex >= 0)
+            SceneManager.LoadScene(activeScene.buildIndex);
+        else
+            SceneManager.LoadScene(activeScene.name);
     }
 
     public void RequestMainMenu()
@@ -335,6 +388,9 @@ public class UILevelManager : MonoBehaviour
         else
             GameStateManager.TryStartPlaying();
         isSyncingState = false;
+
+        if (scoreManager != null)
+            scoreManager.SetScoringActive(false);
 
         SetPanels(labels: false, pause: false, gameOver: false);
         SetTintActive(false);
@@ -359,11 +415,13 @@ public class UILevelManager : MonoBehaviour
             return;
 
         pauseTintOverlay.color = darkPauseTint;
-        pauseTintOverlay.gameObject.SetActive(active);
+        if (pauseTintOverlay.gameObject != pausePanel)
+            pauseTintOverlay.gameObject.SetActive(active);
     }
 
     void OnDestroy()
     {
+        UnbindManagers();
         Time.timeScale = 1f;
     }
 }
