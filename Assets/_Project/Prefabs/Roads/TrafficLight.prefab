@@ -53,6 +53,10 @@ MonoBehaviour:
   greenIndicator: {fileID: 2100000, guid: 91e3cbe095e980ccda9843134ece5f4f, type: 2}
   managedLane: {fileID: 0}
   switchDelay: 1
+  autoStopDelay: 10
+  mirror: {fileID: 0}
+  switchSfx: {fileID: 8300000, guid: 332bec3283ca4d330ab8e4f5c12a6f2e, type: 3}
+  switchSfxVolume: 1
 --- !u!65 &6388621681005938969
 BoxCollider:
   m_ObjectHideFlags: 0
