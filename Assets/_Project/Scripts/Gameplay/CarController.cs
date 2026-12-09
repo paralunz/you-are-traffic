@@ -114,6 +114,8 @@ public class CarController : MonoBehaviour
         if (mine != null && theirs != null && mine.Direction == theirs.Direction) return;
 
         hasCrashed = other.hasCrashed = true; // handle each crash once
+        Vector3 crashPosition = (transform.position + other.transform.position) * 0.5f;
+        CrashManager.TryHandleCrash(crashPosition);
         ScoreManager.TryRecordCarCollision();
 
         Destroy(gameObject);
