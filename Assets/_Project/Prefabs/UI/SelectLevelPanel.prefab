@@ -763,6 +763,7 @@ GameObject:
   - component: {fileID: 7239226636294668214}
   - component: {fileID: 422558274871424011}
   - component: {fileID: 5587697558534251867}
+  - component: {fileID: 7200000000000000001}
   m_Layer: 5
   m_Name: SelectLevelPanel
   m_TagString: Untagged
@@ -805,6 +806,25 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 2813993126580956327}
   m_CullTransparentMesh: 1
+--- !u!114 &7200000000000000001
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2813993126580956327}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c3e60ab25d94617cbf83042a9e5d7c33, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::UIPanelSfx
+  clickClip: {fileID: 8300000, guid: f8ef437fbc67b8fc9bccfdc32c0c950e, type: 3}
+  clickVolume: 1
+  switchClickClip: {fileID: 8300000, guid: 332bec3283ca4d330ab8e4f5c12a6f2e, type: 3}
+  switchClickButtons:
+  - {fileID: 8509290076957914548}
+  - {fileID: 8813657100755473029}
+  - {fileID: 2811936002187674611}
 --- !u!114 &5587697558534251867
 MonoBehaviour:
   m_ObjectHideFlags: 0
