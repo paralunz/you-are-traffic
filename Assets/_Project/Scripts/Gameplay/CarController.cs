@@ -5,11 +5,18 @@ using UnityEngine;
 [RequireComponent(typeof(Rigidbody))]
 public class CarController : MonoBehaviour
 {
+    public enum Mood { Calm, Annoyed, Angry }
+
     [Header("Car Specifications")]
     [SerializeField, Min(0f)] float maxSpeed = 10f;
     [SerializeField, Min(0f)] float acceleration = 4f;
     [SerializeField, Min(0.01f)] float deceleration = 20f;
-    [SerializeField, Min(0f)] float angerTime = 10f;
+
+    [Header("Happiness")]
+    [Tooltip("Seconds stopped before the car becomes annoyed.")]
+    [SerializeField, Min(0f)] float annoyanceTime = 5f;
+    [Tooltip("Extra seconds stopped, on top of annoyance, before the car becomes angry.")]
+    [SerializeField, Min(0f)] float angerTime = 5f;
 
     [Header("Car Detection")]
     [SerializeField] LayerMask carLayerMask;
@@ -31,6 +38,19 @@ public class CarController : MonoBehaviour
 
     public Action<CarController> PathFinished;
 
+    /// <summary>Raised once when the annoyance timer completes (Calm -> Annoyed).</summary>
+    public event Action<CarController> Annoyed;
+
+    /// <summary>Raised once when the anger timer completes (Annoyed -> Angry).</summary>
+    public event Action<CarController> Angered;
+
+    /// <summary>Raised when an annoyed car starts moving again (Annoyed -> Calm).</summary>
+    public event Action<CarController> Calmed;
+
+    public Mood CurrentMood { get; private set; } = Mood.Calm;
+
+    const float StoppedSpeedThreshold = 0.1f;
+
     Rigidbody rb;
     List<LaneEdge> lanePath;
     int currentIndex;
@@ -38,8 +58,8 @@ public class CarController : MonoBehaviour
     float laneProgress;
 
     bool hasCrashed;
-    float stoppedTime;
-    bool isAngry;
+    float annoyanceTimer;
+    float angerTimer;
 
     public void SetRoute(LaneSegment startLane, LaneSegment endLane, int startLaneIndex, int endLaneIndex)
     {
@@ -75,8 +95,8 @@ public class CarController : MonoBehaviour
             return;
         }
 
-        UpdateAnger();
-        float targetSpeed = isAngry ? maxSpeed : GetTargetSpeed();
+        UpdateMood();
+        float targetSpeed = CurrentMood == Mood.Angry ? maxSpeed : GetTargetSpeed();
         float rate = targetSpeed < currentSpeed ? deceleration : acceleration;
         currentSpeed = Mathf.MoveTowards(currentSpeed, targetSpeed, rate * Time.fixedDeltaTime);
         FollowPath();
@@ -88,6 +108,11 @@ public class CarController : MonoBehaviour
         if (body == null || !body.TryGetComponent(out CarController other)) return;
         if (other == this || hasCrashed || other.hasCrashed) return;
 
+        // Cars travelling the same direction never crash (following, merging, overlapping spawns)
+        LaneEdge mine = CurrentLane;
+        LaneEdge theirs = other.CurrentLane;
+        if (mine != null && theirs != null && mine.Direction == theirs.Direction) return;
+
         hasCrashed = other.hasCrashed = true; // handle each crash once
         ScoreManager.TryRecordCarCollision();
 
@@ -95,16 +120,43 @@ public class CarController : MonoBehaviour
         Destroy(other.gameObject);
     }
 
-    void UpdateAnger()
+    void UpdateMood()
     {
-        if (isAngry) return;
+        if (CurrentMood == Mood.Angry) return;
 
-        stoppedTime = currentSpeed < 0.1f ? stoppedTime + Time.fixedDeltaTime : 0f;
-        if (stoppedTime < angerTime) return;
+        if (currentSpeed >= StoppedSpeedThreshold)
+        {
+            bool wasAnnoyed = CurrentMood == Mood.Annoyed;
+            ResetMood();
+            if (wasAnnoyed) Calmed?.Invoke(this);
+            return;
+        }
 
-        isAngry = true;
-        ScoreManager.TryRecordUnhappyNonCrash();
-        ReleaseIntersections(); // leave the queue so it doesn't hold others up
+        if (CurrentMood == Mood.Calm)
+        {
+            annoyanceTimer += Time.fixedDeltaTime;
+            if (annoyanceTimer < annoyanceTime) return;
+
+            CurrentMood = Mood.Annoyed;
+            Annoyed?.Invoke(this);
+        }
+        else // Annoyed
+        {
+            angerTimer += Time.fixedDeltaTime;
+            if (angerTimer < angerTime) return;
+
+            CurrentMood = Mood.Angry;
+            ScoreManager.TryRecordUnhappyNonCrash();
+            ReleaseIntersections(); // leave the queue so it doesn't hold others up
+            Angered?.Invoke(this);
+        }
+    }
+
+    void ResetMood()
+    {
+        CurrentMood = Mood.Calm;
+        annoyanceTimer = 0f;
+        angerTimer = 0f;
     }
 
     void ReleaseIntersections()
@@ -141,8 +193,7 @@ public class CarController : MonoBehaviour
         currentIndex = 0;
         currentSpeed = initialSpeed;
         hasCrashed = false;
-        stoppedTime = 0f;
-        isAngry = false;
+        ResetMood();
         laneProgress = 0f;
         enabled = true;
     }
@@ -216,7 +267,7 @@ public class CarController : MonoBehaviour
             QueryTriggerInteraction.Collide
         );
 
-        float distance = float.MaxValue;
+        float carDistance = float.MaxValue;
         bool carAhead = false;
 
         for (int i = 0; i < hitCount; ++i)
@@ -238,10 +289,20 @@ public class CarController : MonoBehaviour
                 if (theirs == CurrentLane) carAhead = true;
             }
 
-            if (hit.distance < distance)
-                distance = hit.distance;
+            if (hit.distance < carDistance)
+                carDistance = hit.distance;
         }
 
+        // Emergency snap-stop ONLY for an actual car right on top of us (also catches distance == 0 when overlapping).
+        if (carDistance <= hardStopDistance)
+        {
+            currentSpeed = 0f;
+            return 0f;
+        }
+
+        float distance = carDistance;
+
+        // A closed / reserved next lane acts like a wall at its start: brake smoothly toward it.
         if (IsNextLaneBlocked(carAhead))
         {
             float laneDistance = Vector3.Distance(rb.position, lanePath[currentIndex + 1].GetPosition(0f));
@@ -251,20 +312,9 @@ public class CarController : MonoBehaviour
         if (distance == float.MaxValue)
             return maxSpeed;
 
-        // Hard emergency stop if within 0.5m (also catches distance == 0 when overlapping)
-        if (distance <= hardStopDistance)
-        {
-            currentSpeed = 0f;
-            return 0f;
-        }
-
+        // Constant-deceleration braking curve. No snap to 0 here: the target just reaches 0 as room -> 0
+        // and MoveTowards in FixedUpdate eases the speed down at `deceleration`.
         float room = Mathf.Max(0f, distance - stopGap);
-        if (room <= hardStopDistance)
-        {
-            currentSpeed = 0f;
-            return 0f;
-        }
-
         return Mathf.Min(maxSpeed, Mathf.Sqrt(2f * deceleration * room));
     }
 
