@@ -38,6 +38,9 @@ TagManager:
   - 
   - 
   m_SortingLayers:
+  - name: Sprite Overlay
+    uniqueID: 3611360495
+    locked: 0
   - name: Default
     uniqueID: 0
     locked: 0
