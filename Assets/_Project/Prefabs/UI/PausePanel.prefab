@@ -11,6 +11,7 @@ GameObject:
   - component: {fileID: 683083735896988894}
   - component: {fileID: 6587696689079103670}
   - component: {fileID: 1143401005468441185}
+  - component: {fileID: 7400000000000000001}
   m_Layer: 5
   m_Name: PausePanel
   m_TagString: Untagged
@@ -51,6 +52,22 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 4233557100083586203}
   m_CullTransparentMesh: 1
+--- !u!114 &7400000000000000001
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4233557100083586203}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c3e60ab25d94617cbf83042a9e5d7c33, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::UIPanelSfx
+  clickClip: {fileID: 8300000, guid: f8ef437fbc67b8fc9bccfdc32c0c950e, type: 3}
+  clickVolume: 1
+  switchClickClip: {fileID: 0}
+  switchClickButtons: []
 --- !u!114 &1143401005468441185
 MonoBehaviour:
   m_ObjectHideFlags: 0
