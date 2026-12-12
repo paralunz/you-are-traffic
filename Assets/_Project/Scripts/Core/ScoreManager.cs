@@ -13,13 +13,11 @@ public class ScoreManager : MonoBehaviour
     [SerializeField, Min(0.01f)] float tickInterval = 5f;
 
     [Header("Penalties")]
-    [SerializeField, Min(0)] int collisionPenalty = 100;
-    [SerializeField, Min(0)] int unhappyNonCrashPenalty = 25;
+    [SerializeField, Min(0)] int collisionPenalty = 150;
 
     public int TickScore => tickScore;
     public float TickInterval => tickInterval;
     public int CollisionPenalty => collisionPenalty;
-    public int UnhappyNonCrashPenalty => unhappyNonCrashPenalty;
     public bool IsScoringActive => isScoringActive;
 
     float tickTimer;
@@ -108,12 +106,6 @@ public class ScoreManager : MonoBehaviour
             manager.RecordCarCollision();
     }
 
-    public static void TryRecordUnhappyNonCrash()
-    {
-        if (TryGetInstance(out ScoreManager manager))
-            manager.RecordUnhappyNonCrash();
-    }
-
     public static bool TryGetScore(out int score)
     {
         if (TryGetInstance(out ScoreManager manager))
@@ -148,12 +140,6 @@ public class ScoreManager : MonoBehaviour
     {
         if (collisionPenalty > 0)
             AddScore(-collisionPenalty);
-    }
-
-    public void RecordUnhappyNonCrash()
-    {
-        if (unhappyNonCrashPenalty > 0)
-            AddScore(-unhappyNonCrashPenalty);
     }
 
     public void ResetScore()

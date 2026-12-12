@@ -168,7 +168,6 @@ public class CarController : MonoBehaviour
             if (frustrationTimer < annoyanceTime + angerTime) return;
 
             CurrentMood = Mood.Angry;
-            ScoreManager.TryRecordUnhappyNonCrash();
             ReleaseIntersections(); // leave the queue so it doesn't hold others up
             Angered?.Invoke(this);
         }

@@ -61,8 +61,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ScoreManager
   tickScore: 50
   tickInterval: 5
-  collisionPenalty: 100
-  unhappyNonCrashPenalty: 25
+  collisionPenalty: 150
 --- !u!82 &2936120949710682579
 AudioSource:
   m_ObjectHideFlags: 0
