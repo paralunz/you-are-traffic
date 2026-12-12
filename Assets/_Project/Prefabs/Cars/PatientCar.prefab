@@ -269,7 +269,7 @@ MonoBehaviour:
   deceleration: 20
   annoyanceTime: 15
   angerTime: 15
-  moodRecoveryRate: 2
+  moodRecoveryRate: 1
   carLayerMask:
     serializedVersion: 2
     m_Bits: 128
