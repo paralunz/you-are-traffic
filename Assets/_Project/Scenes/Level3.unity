@@ -3666,6 +3666,10 @@ PrefabInstance:
       value: 
       objectReference: {fileID: 100143}
     - target: {fileID: 5189592477411881909, guid: 48019258081a4e3e7a737925a0c77303, type: 3}
+      propertyPath: 'carPrefabs.Array.data[0]'
+      value: 
+      objectReference: {fileID: 3630948006256837068, guid: 30530754f70464358a3f3d3c132f425c, type: 3}
+    - target: {fileID: 5189592477411881909, guid: 48019258081a4e3e7a737925a0c77303, type: 3}
       propertyPath: 'startLanes.Array.data[0]'
       value: 
       objectReference: {fileID: 100115}
@@ -3822,6 +3826,9 @@ MeshRenderer:
   m_GlobalIlluminationMeshLod: 0
   m_SortingLayerID: 0
   m_SortingLayer: 0
+  m_SortingOrder: 0
+  m_MaskInteraction: 0
+  m_AdditionalVertexStreams: {fileID: 0}
 --- !u!1 &630000007
 GameObject:
   m_ObjectHideFlags: 0
