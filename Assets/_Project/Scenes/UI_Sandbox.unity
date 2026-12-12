@@ -1493,18 +1493,6 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 584117623}
     m_Modifications:
-    - target: {fileID: 1000000000000000075, guid: 58f3ac5832dfabf4db03eff4fe44d414, type: 3}
-      propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[0].m_Target
-      value: 
-      objectReference: {fileID: 584117624}
-    - target: {fileID: 1000000000000000092, guid: 58f3ac5832dfabf4db03eff4fe44d414, type: 3}
-      propertyPath: m_AnchoredPosition.x
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 1000000000000000092, guid: 58f3ac5832dfabf4db03eff4fe44d414, type: 3}
-      propertyPath: m_AnchoredPosition.y
-      value: -79
-      objectReference: {fileID: 0}
     - target: {fileID: 1000000000000000095, guid: 58f3ac5832dfabf4db03eff4fe44d414, type: 3}
       propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[0].m_Target
       value: 
@@ -1598,8 +1586,7 @@ PrefabInstance:
       value: 
       objectReference: {fileID: 584117624}
     m_RemovedComponents: []
-    m_RemovedGameObjects:
-    - {fileID: 1000000000000000071, guid: 58f3ac5832dfabf4db03eff4fe44d414, type: 3}
+    m_RemovedGameObjects: []
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 58f3ac5832dfabf4db03eff4fe44d414, type: 3}
