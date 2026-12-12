@@ -7,6 +7,7 @@ public class TrafficSpawner : MonoBehaviour
     [Header("Spawning")]
     [SerializeField, Min(0.1f)] float spawnInterval = 2f;
     [SerializeField, Min(1)] int spawnAttempts = 10;
+    [SerializeField] bool ignoreCarSafety;
     [SerializeField] LayerMask carLayer = 0;
     [SerializeField] List<CarController> carPrefabs = new();
 
@@ -109,6 +110,7 @@ public class TrafficSpawner : MonoBehaviour
             return false;
 
         CarController car = Instantiate(pendingPrefab, spawnPosition, spawnRotation);
+        car.SetIgnoreSafety(ignoreCarSafety);
         car.SetRoute(startLane, endLane, startIndex, endIndex);
         car.PathFinished += HandlePathFinished;
         if (!car.enabled) // SetRoute calls BuildPath, and if that fails, car.enabled is still set to false

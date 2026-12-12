@@ -228,10 +228,6 @@ PrefabInstance:
       propertyPath: m_Enabled
       value: 0
       objectReference: {fileID: 0}
-    - target: {fileID: 280795975684535988, guid: 4888ecf884ff0923e887d47d2f467300, type: 3}
-      propertyPath: resolveAllDirections
-      value: 1
-      objectReference: {fileID: 0}
     - target: {fileID: 430766408896972992, guid: 4888ecf884ff0923e887d47d2f467300, type: 3}
       propertyPath: m_Name
       value: Crossroad_Center
@@ -1239,6 +1235,10 @@ PrefabInstance:
       value: 0.5
       objectReference: {fileID: 0}
     - target: {fileID: 5189592477411881909, guid: 48019258081a4e3e7a737925a0c77303, type: 3}
+      propertyPath: ignoreCarSafety
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 5189592477411881909, guid: 48019258081a4e3e7a737925a0c77303, type: 3}
       propertyPath: 'endLanes.Array.data[0]'
       value: 
       objectReference: {fileID: 700033}
@@ -1284,9 +1284,17 @@ PrefabInstance:
     m_TransformParent: {fileID: 0}
     m_Modifications:
     - target: {fileID: 3488786815140485686, guid: eaee44bfd3a36445bb8ee39a8b929526, type: 3}
-      propertyPath: crashSfxClips.Array.size
-      value: 0
+      propertyPath: sfxVolume
+      value: 0.1
       objectReference: {fileID: 0}
+    - target: {fileID: 3488786815140485686, guid: eaee44bfd3a36445bb8ee39a8b929526, type: 3}
+      propertyPath: crashSfxClips.Array.size
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 3488786815140485686, guid: eaee44bfd3a36445bb8ee39a8b929526, type: 3}
+      propertyPath: 'crashSfxClips.Array.data[0]'
+      value: 
+      objectReference: {fileID: 8300000, guid: 24fed1c43bd4dea55b5e7f9adcaefd29, type: 3}
     - target: {fileID: 3846804096840218933, guid: eaee44bfd3a36445bb8ee39a8b929526, type: 3}
       propertyPath: m_Enabled
       value: 0

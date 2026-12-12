@@ -60,7 +60,10 @@ public class CarController : MonoBehaviour
     float laneProgress;
 
     bool hasCrashed;
+    bool ignoreSafety;
     float frustrationTimer;
+
+    public void SetIgnoreSafety(bool ignore) => ignoreSafety = ignore;
 
     public void SetRoute(LaneSegment startLane, LaneSegment endLane, int startLaneIndex, int endLaneIndex)
     {
@@ -96,8 +99,9 @@ public class CarController : MonoBehaviour
             return;
         }
 
-        UpdateMood();
-        float targetSpeed = CurrentMood == Mood.Angry ? maxSpeed : GetTargetSpeed();
+        if (!ignoreSafety)
+            UpdateMood();
+        float targetSpeed = (CurrentMood == Mood.Angry || ignoreSafety) ? maxSpeed : GetTargetSpeed();
         float rate = targetSpeed < currentSpeed ? deceleration : acceleration;
         currentSpeed = Mathf.MoveTowards(currentSpeed, targetSpeed, rate * Time.fixedDeltaTime);
         FollowPath();
@@ -107,7 +111,7 @@ public class CarController : MonoBehaviour
 
     void OnTriggerStay(Collider hitCollider)
     {
-        if (CurrentMood == Mood.Angry)
+        if (CurrentMood == Mood.Angry || ignoreSafety)
             HandleCarTrigger(hitCollider);
     }
 
@@ -118,9 +122,10 @@ public class CarController : MonoBehaviour
         if (other == this || hasCrashed || other.hasCrashed) return;
 
         // Calm/annoyed cars travelling the same direction never crash (following, merging, overlapping spawns),
-        // unless at least one of them is angry and ramming through traffic.
-        bool anyAngry = CurrentMood == Mood.Angry || other.CurrentMood == Mood.Angry;
-        if (!anyAngry)
+        // unless at least one of them is angry or has safety bypassed (e.g. main menu traffic).
+        bool allowAnyCollision = ignoreSafety || other.ignoreSafety
+            || CurrentMood == Mood.Angry || other.CurrentMood == Mood.Angry;
+        if (!allowAnyCollision)
         {
             LaneEdge mine = CurrentLane;
             LaneEdge theirs = other.CurrentLane;
@@ -130,7 +135,8 @@ public class CarController : MonoBehaviour
         hasCrashed = other.hasCrashed = true; // handle each crash once
         Vector3 crashPosition = (transform.position + other.transform.position) * 0.5f;
         CrashManager.TryHandleCrash(crashPosition);
-        ScoreManager.TryRecordCarCollision();
+        if (!ignoreSafety && !other.ignoreSafety)
+            ScoreManager.TryRecordCarCollision();
 
         Destroy(gameObject);
         Destroy(other.gameObject);
