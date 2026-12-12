@@ -1224,10 +1224,6 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 584117623}
     m_Modifications:
-    - target: {fileID: 1000000000000000075, guid: 58f3ac5832dfabf4db03eff4fe44d414, type: 3}
-      propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[0].m_Target
-      value: 
-      objectReference: {fileID: 584117624}
     - target: {fileID: 1000000000000000095, guid: 58f3ac5832dfabf4db03eff4fe44d414, type: 3}
       propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[0].m_Target
       value: 

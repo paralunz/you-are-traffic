@@ -26,6 +26,9 @@ public class UILevelManager : MonoBehaviour
 
     [Header("Game Over")]
     [SerializeField] TMP_Text gameOverScoreText;
+    [SerializeField] TMP_Text gameOverMessageText;
+    [SerializeField] string negativeScoreMessage = "You have failed as a traffic enforcer";
+    [SerializeField] string nonNegativeScoreMessage = "Congrats for doing your job right!";
 
     [Header("Pause Tint")]
     [SerializeField] Image pauseTintOverlay;
@@ -183,7 +186,13 @@ public class UILevelManager : MonoBehaviour
             SetGameOverScore(newScore);
     }
 
-    int GetCurrentScore() => scoreManager != null ? scoreManager.Score : 0;
+    int GetCurrentScore()
+    {
+        if (scoreManager == null)
+            scoreManager = ScoreManager.Instance;
+
+        return scoreManager != null ? scoreManager.Score : 0;
+    }
 
     void HandleGameStateChanged(GameState newState)
     {
@@ -211,9 +220,9 @@ public class UILevelManager : MonoBehaviour
 
             case GameState.GameOver:
                 Time.timeScale = 0f;
-                SetGameOverScore(GetCurrentScore(), force: true);
                 SetPanels(labels: false, pause: false, gameOver: true);
                 SetTintActive(false);
+                SetGameOverScore(GetCurrentScore(), force: true);
                 break;
         }
     }
@@ -270,14 +279,37 @@ public class UILevelManager : MonoBehaviour
 
     public void SetGameOverScore(int score, bool force = false)
     {
-        if (gameOverScoreText == null)
-            return;
-
         if (!force && score == lastDisplayedGameOverScore)
             return;
 
         lastDisplayedGameOverScore = score;
-        gameOverScoreText.SetText("Final Score\n{0}", (float)score);
+
+        if (gameOverScoreText == null && gameOverPanel != null)
+        {
+            Transform scoreTransform = gameOverPanel.transform.Find("FinalScore");
+            if (scoreTransform != null)
+                gameOverScoreText = scoreTransform.GetComponent<TMP_Text>();
+        }
+
+        if (gameOverScoreText != null)
+            gameOverScoreText.text = $"Final Score\n{score}";
+
+        UpdateGameOverMessage(score);
+    }
+
+    void UpdateGameOverMessage(int score)
+    {
+        if (gameOverMessageText == null && gameOverPanel != null)
+        {
+            Transform messageTransform = gameOverPanel.transform.Find("ResultMessage");
+            if (messageTransform != null)
+                gameOverMessageText = messageTransform.GetComponent<TMP_Text>();
+        }
+
+        if (gameOverMessageText == null)
+            return;
+
+        gameOverMessageText.text = score < 0 ? negativeScoreMessage : nonNegativeScoreMessage;
     }
 
     public void ShowGameplay()

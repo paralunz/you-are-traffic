@@ -141,6 +141,9 @@ MonoBehaviour:
   annoyedState: Annoyed
   angryState: Angered
   faceCamera: 1
+  annoyedSfx: {fileID: 8300000, guid: 6d8a08c9b65d96a76b4dca4a9929cdc0, type: 3}
+  angrySfx: {fileID: 8300000, guid: ccd43859a901571a6ab6cb362957c1b8, type: 3}
+  sfxVolume: 1
 --- !u!95 &3032987670715238924
 Animator:
   serializedVersion: 7

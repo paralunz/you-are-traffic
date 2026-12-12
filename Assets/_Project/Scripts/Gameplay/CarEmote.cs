@@ -13,6 +13,11 @@ public class CarEmote : MonoBehaviour
     [Header("Billboard")]
     [SerializeField] bool faceCamera = true;
 
+    [Header("Audio")]
+    [SerializeField] AudioClip annoyedSfx;
+    [SerializeField] AudioClip angrySfx;
+    [SerializeField, Range(0f, 1f)] float sfxVolume = 1f;
+
     Camera cam;
     Animator animator;
     CarController car;
@@ -52,8 +57,18 @@ public class CarEmote : MonoBehaviour
         transform.rotation = cam.transform.rotation;
     }
 
-    void OnAnnoyed(CarController _) => Play(annoyedState);
-    void OnAngered(CarController _) => Play(angryState);
+    void OnAnnoyed(CarController _)
+    {
+        Play(annoyedState);
+        UIAudioPlayer.Play(annoyedSfx, sfxVolume);
+    }
+
+    void OnAngered(CarController _)
+    {
+        Play(angryState);
+        UIAudioPlayer.Play(angrySfx, sfxVolume);
+    }
+
     void OnCalmed(CarController _) => Play(calmState);
 
     void Play(string state) => animator.Play(state, 0, 0f);

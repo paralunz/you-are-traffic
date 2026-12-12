@@ -17,6 +17,8 @@ public class CarController : MonoBehaviour
     [SerializeField, Min(0f)] float annoyanceTime = 5f;
     [Tooltip("Extra seconds stopped, on top of annoyance, before the car becomes angry.")]
     [SerializeField, Min(0f)] float angerTime = 5f;
+    [Tooltip("Seconds of annoyance/frustration reduced per second while moving.")]
+    [SerializeField, Min(0f)] float moodRecoveryRate = 1f;
 
     [Header("Car Detection")]
     [SerializeField] LayerMask carLayerMask;
@@ -44,7 +46,7 @@ public class CarController : MonoBehaviour
     /// <summary>Raised once when the anger timer completes (Annoyed -> Angry).</summary>
     public event Action<CarController> Angered;
 
-    /// <summary>Raised when an annoyed car starts moving again (Annoyed -> Calm).</summary>
+    /// <summary>Raised when an annoyed car fully calms down while moving (Annoyed -> Calm).</summary>
     public event Action<CarController> Calmed;
 
     public Mood CurrentMood { get; private set; } = Mood.Calm;
@@ -58,8 +60,7 @@ public class CarController : MonoBehaviour
     float laneProgress;
 
     bool hasCrashed;
-    float annoyanceTimer;
-    float angerTimer;
+    float frustrationTimer;
 
     public void SetRoute(LaneSegment startLane, LaneSegment endLane, int startLaneIndex, int endLaneIndex)
     {
@@ -102,18 +103,33 @@ public class CarController : MonoBehaviour
         FollowPath();
     }
 
-    void OnTriggerEnter(Collider hitCollider)
+    void OnTriggerEnter(Collider hitCollider) => HandleCarTrigger(hitCollider);
+
+    void OnTriggerStay(Collider hitCollider)
+    {
+        if (CurrentMood == Mood.Angry)
+            HandleCarTrigger(hitCollider);
+    }
+
+    void HandleCarTrigger(Collider hitCollider)
     {
         Rigidbody body = hitCollider.attachedRigidbody;
         if (body == null || !body.TryGetComponent(out CarController other)) return;
         if (other == this || hasCrashed || other.hasCrashed) return;
 
-        // Cars travelling the same direction never crash (following, merging, overlapping spawns)
-        LaneEdge mine = CurrentLane;
-        LaneEdge theirs = other.CurrentLane;
-        if (mine != null && theirs != null && mine.Direction == theirs.Direction) return;
+        // Calm/annoyed cars travelling the same direction never crash (following, merging, overlapping spawns),
+        // unless at least one of them is angry and ramming through traffic.
+        bool anyAngry = CurrentMood == Mood.Angry || other.CurrentMood == Mood.Angry;
+        if (!anyAngry)
+        {
+            LaneEdge mine = CurrentLane;
+            LaneEdge theirs = other.CurrentLane;
+            if (mine != null && theirs != null && mine.Direction == theirs.Direction) return;
+        }
 
         hasCrashed = other.hasCrashed = true; // handle each crash once
+        Vector3 crashPosition = (transform.position + other.transform.position) * 0.5f;
+        CrashManager.TryHandleCrash(crashPosition);
         ScoreManager.TryRecordCarCollision();
 
         Destroy(gameObject);
@@ -126,24 +142,30 @@ public class CarController : MonoBehaviour
 
         if (currentSpeed >= StoppedSpeedThreshold)
         {
-            bool wasAnnoyed = CurrentMood == Mood.Annoyed;
-            ResetMood();
-            if (wasAnnoyed) Calmed?.Invoke(this);
+            if (frustrationTimer > 0f)
+            {
+                frustrationTimer = Mathf.Max(0f, frustrationTimer - moodRecoveryRate * Time.fixedDeltaTime);
+                if (CurrentMood == Mood.Annoyed && frustrationTimer <= 0f)
+                {
+                    CurrentMood = Mood.Calm;
+                    Calmed?.Invoke(this);
+                }
+            }
             return;
         }
 
+        frustrationTimer += Time.fixedDeltaTime;
+
         if (CurrentMood == Mood.Calm)
         {
-            annoyanceTimer += Time.fixedDeltaTime;
-            if (annoyanceTimer < annoyanceTime) return;
+            if (frustrationTimer < annoyanceTime) return;
 
             CurrentMood = Mood.Annoyed;
             Annoyed?.Invoke(this);
         }
         else // Annoyed
         {
-            angerTimer += Time.fixedDeltaTime;
-            if (angerTimer < angerTime) return;
+            if (frustrationTimer < annoyanceTime + angerTime) return;
 
             CurrentMood = Mood.Angry;
             ScoreManager.TryRecordUnhappyNonCrash();
@@ -155,8 +177,7 @@ public class CarController : MonoBehaviour
     void ResetMood()
     {
         CurrentMood = Mood.Calm;
-        annoyanceTimer = 0f;
-        angerTimer = 0f;
+        frustrationTimer = 0f;
     }
 
     void ReleaseIntersections()
