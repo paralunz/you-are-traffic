@@ -140,7 +140,7 @@ MonoBehaviour:
   negativeScoreMessage: You have failed as a traffic enforcer
   nonNegativeScoreMessage: Congrats for doing your job right!
   pauseTintOverlay: {fileID: 8242471614804929870}
-  darkPauseTint: {r: 0.06666667, g: 0.09411765, b: 0.14117648, a: 0.72}
+  darkPauseTint: {r: 0.0627451, g: 0.105882354, b: 0.1764706, a: 0.72}
   mainMenuScene: MainMenu
 --- !u!1001 &782043953695854061
 PrefabInstance:

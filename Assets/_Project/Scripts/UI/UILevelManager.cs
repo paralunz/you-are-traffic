@@ -32,7 +32,7 @@ public class UILevelManager : MonoBehaviour
 
     [Header("Pause Tint")]
     [SerializeField] Image pauseTintOverlay;
-    [SerializeField] Color darkPauseTint = new(0.067f, 0.094f, 0.141f, 0.72f);
+    [SerializeField] Color darkPauseTint = new(0.063f, 0.106f, 0.176f, 0.72f);
 
     [Header("Scene")]
     [SerializeField] string mainMenuScene = "MainMenu";
