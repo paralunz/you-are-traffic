@@ -26,6 +26,9 @@ public class UILevelManager : MonoBehaviour
 
     [Header("Game Over")]
     [SerializeField] TMP_Text gameOverScoreText;
+    [SerializeField] TMP_Text gameOverMessageText;
+    [SerializeField] string negativeScoreMessage = "You have failed as a traffic enforcer";
+    [SerializeField] string nonNegativeScoreMessage = "Congrats for doing your job right!";
 
     [Header("Pause Tint")]
     [SerializeField] Image pauseTintOverlay;
@@ -270,14 +273,30 @@ public class UILevelManager : MonoBehaviour
 
     public void SetGameOverScore(int score, bool force = false)
     {
-        if (gameOverScoreText == null)
-            return;
-
         if (!force && score == lastDisplayedGameOverScore)
             return;
 
         lastDisplayedGameOverScore = score;
-        gameOverScoreText.SetText("Final Score\n{0}", (float)score);
+
+        if (gameOverScoreText != null)
+            gameOverScoreText.SetText("Final Score\n{0}", (float)score);
+
+        UpdateGameOverMessage(score);
+    }
+
+    void UpdateGameOverMessage(int score)
+    {
+        if (gameOverMessageText == null && gameOverPanel != null)
+        {
+            Transform messageTransform = gameOverPanel.transform.Find("ResultMessage");
+            if (messageTransform != null)
+                gameOverMessageText = messageTransform.GetComponent<TMP_Text>();
+        }
+
+        if (gameOverMessageText == null)
+            return;
+
+        gameOverMessageText.text = score < 0 ? negativeScoreMessage : nonNegativeScoreMessage;
     }
 
     public void ShowGameplay()
