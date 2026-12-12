@@ -15,6 +15,12 @@ public class GameStateManager : MonoBehaviour
     public GameState CurrentState { get; private set; } = GameState.Playing;
     public event Action<GameState> OnStateChanged;
 
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    static void ResetStatics()
+    {
+        Instance = null;
+    }
+
     private void Awake()
     {
         if (Instance != null && Instance != this)

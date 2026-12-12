@@ -23,6 +23,12 @@ public class ScoreManager : MonoBehaviour
     float tickTimer;
     bool isScoringActive = true;
 
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    static void ResetStatics()
+    {
+        Instance = null;
+    }
+
     void Awake()
     {
         if (Instance != null && Instance != this)
@@ -121,6 +127,8 @@ public class ScoreManager : MonoBehaviour
     public void SetScoringActive(bool active)
     {
         isScoringActive = active;
+        if (active && !enabled)
+            enabled = true;
         if (!active)
             tickTimer = 0f;
     }
