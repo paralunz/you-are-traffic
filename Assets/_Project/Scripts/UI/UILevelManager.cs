@@ -186,7 +186,13 @@ public class UILevelManager : MonoBehaviour
             SetGameOverScore(newScore);
     }
 
-    int GetCurrentScore() => scoreManager != null ? scoreManager.Score : 0;
+    int GetCurrentScore()
+    {
+        if (scoreManager == null)
+            scoreManager = ScoreManager.Instance;
+
+        return scoreManager != null ? scoreManager.Score : 0;
+    }
 
     void HandleGameStateChanged(GameState newState)
     {
@@ -214,9 +220,9 @@ public class UILevelManager : MonoBehaviour
 
             case GameState.GameOver:
                 Time.timeScale = 0f;
-                SetGameOverScore(GetCurrentScore(), force: true);
                 SetPanels(labels: false, pause: false, gameOver: true);
                 SetTintActive(false);
+                SetGameOverScore(GetCurrentScore(), force: true);
                 break;
         }
     }
@@ -278,8 +284,15 @@ public class UILevelManager : MonoBehaviour
 
         lastDisplayedGameOverScore = score;
 
+        if (gameOverScoreText == null && gameOverPanel != null)
+        {
+            Transform scoreTransform = gameOverPanel.transform.Find("FinalScore");
+            if (scoreTransform != null)
+                gameOverScoreText = scoreTransform.GetComponent<TMP_Text>();
+        }
+
         if (gameOverScoreText != null)
-            gameOverScoreText.SetText("Final Score\n{0}", (float)score);
+            gameOverScoreText.text = $"Final Score\n{score}";
 
         UpdateGameOverMessage(score);
     }

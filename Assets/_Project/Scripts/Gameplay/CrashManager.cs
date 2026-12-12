@@ -147,6 +147,9 @@ public class CrashManager : MonoBehaviour
         for (int i = 0; i < guids.Length; i++)
         {
             string path = AssetDatabase.GUIDToAssetPath(guids[i]);
+            if (path.IndexOf("crash", System.StringComparison.OrdinalIgnoreCase) < 0)
+                continue;
+
             AudioClip clip = AssetDatabase.LoadAssetAtPath<AudioClip>(path);
             if (clip != null)
                 clips.Add(clip);
