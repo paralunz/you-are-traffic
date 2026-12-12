@@ -103,16 +103,29 @@ public class CarController : MonoBehaviour
         FollowPath();
     }
 
-    void OnTriggerEnter(Collider hitCollider)
+    void OnTriggerEnter(Collider hitCollider) => HandleCarTrigger(hitCollider);
+
+    void OnTriggerStay(Collider hitCollider)
+    {
+        if (CurrentMood == Mood.Angry)
+            HandleCarTrigger(hitCollider);
+    }
+
+    void HandleCarTrigger(Collider hitCollider)
     {
         Rigidbody body = hitCollider.attachedRigidbody;
         if (body == null || !body.TryGetComponent(out CarController other)) return;
         if (other == this || hasCrashed || other.hasCrashed) return;
 
-        // Cars travelling the same direction never crash (following, merging, overlapping spawns)
-        LaneEdge mine = CurrentLane;
-        LaneEdge theirs = other.CurrentLane;
-        if (mine != null && theirs != null && mine.Direction == theirs.Direction) return;
+        // Calm/annoyed cars travelling the same direction never crash (following, merging, overlapping spawns),
+        // unless at least one of them is angry and ramming through traffic.
+        bool anyAngry = CurrentMood == Mood.Angry || other.CurrentMood == Mood.Angry;
+        if (!anyAngry)
+        {
+            LaneEdge mine = CurrentLane;
+            LaneEdge theirs = other.CurrentLane;
+            if (mine != null && theirs != null && mine.Direction == theirs.Direction) return;
+        }
 
         hasCrashed = other.hasCrashed = true; // handle each crash once
         Vector3 crashPosition = (transform.position + other.transform.position) * 0.5f;
