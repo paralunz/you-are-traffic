@@ -1072,8 +1072,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ScoreManager
   tickScore: 50
   tickInterval: 5
-  collisionPenalty: 100
-  unhappyNonCrashPenalty: 25
+  collisionPenalty: 150
 --- !u!4 &1526106061 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 8806040235702575167, guid: 5d16dbbabad40c71a8dda3d7f72de28d, type: 3}
